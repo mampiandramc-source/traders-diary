@@ -115,13 +115,13 @@ public class MainActivity extends Activity {
     }
     private void home(){
         header("TRADER'S DIARY  /  BBMA",tr("Bonjour, trader","Hello, trader","Manao ahoana, trader"),tr("Reste concentré sur ton processus.","Stay focused on your process.","Mifantoha amin’ny dingana arahinao."));
+        addSessionTicker();
         LinearLayout balance=card(content);balance.setBackground(shape(HERO,16,CARD_STROKE));
         balance.addView(text(tr("RÉSUMÉ DE TON JOURNAL","JOURNAL SUMMARY","FAMINTINANA NY DIARY"),10,HERO_TEXT,true));
         TextView total=text(String.valueOf(trades.size()),32,WHITE,true);pad(total,0,8,0,0);balance.addView(total);
         balance.addView(text(tr("Trades enregistrés","Trades recorded","Trades voatahiry"),12,MUTED,false));
         LinearLayout stats=row();stats.setPadding(0,dp(15),0,0);
         stat(stats,tr("GAGNANTS","WINS","FANDRESENA"),String.valueOf(countWins()),GREEN);stat(stats,tr("PERDANTS","LOSSES","FAHAresena"),String.valueOf(countLosses()),RED);stat(stats,tr("RÈGLES","RULES","FITSIPIKA"),String.valueOf(ruleCount()),BLUE);balance.addView(stats);
-        addSessionTicker();
         section(content,tr("Accès rapide","Quick access","Fidirana haingana"),tr("Enregistre chaque décision, pas seulement le résultat.","Record every decision, not just the result.","Raketo ny fanapahan-kevitra rehetra."));
         TextView add=button("+  "+tr("NOUVEAU TRADE","NEW TRADE","TRADE VAOVAO"),0xFF176B62);LinearLayout.LayoutParams bp=new LinearLayout.LayoutParams(-1,-2);bp.topMargin=dp(12);content.addView(add,bp);add.setOnClickListener(v->{page="Ajouter";render();});
         LinearLayout recent=card(content);recent.addView(text(tr("DERNIERS TRADES","RECENT TRADES","TRADES FARANY"),11,BLUE,true));
@@ -136,7 +136,7 @@ public class MainActivity extends Activity {
         TextView dot=text("●",9,GREEN,true);
         dot.setGravity(Gravity.CENTER);
         line.addView(dot);
-        TextView label=text(tr("MARCHÉ","MARKET","TSENA"),9,MUTED,true);
+        TextView label=text(tr("SESSION ACTIVE","ACTIVE SESSION","SESSION MISOKATRA"),9,MUTED,true);
         label.setLetterSpacing(.12f);
         LinearLayout.LayoutParams labelLp=new LinearLayout.LayoutParams(-2,-2);
         labelLp.leftMargin=dp(7);
@@ -199,7 +199,7 @@ public class MainActivity extends Activity {
                 active.append(s.name).append("  ").append(countdown(s.target-now));
             }else if(next==null || s.target<next.target)next=s;
         }
-        if(active.length()>0)return tr("OUVERT  ·  ","OPEN  ·  ","MISOKATRA  ·  ")+active.toString();
+        if(active.length()>0)return active.toString();
         if(next==null)return tr("Aucune session","No session","Tsy misy session");
         return tr("PROCHAINE  ·  ","NEXT  ·  ","MANARAKA  ·  ")+next.name+"  "+countdown(next.target-now);
     }
