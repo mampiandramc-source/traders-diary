@@ -640,8 +640,8 @@ public class MainActivity extends Activity {
         TextView settingsButton=button("⚙  "+tr("PARAMÈTRES","SETTINGS","FIKIRANA"),0xFF263F50);LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2);p.topMargin=dp(12);content.addView(settingsButton,p);settingsButton.setOnClickListener(v->{page="Paramètres";render();});
         TextView walletButton=button("◈  "+tr("MON PORTEFEUILLE","MY WALLET","KAONTIKO"),0xFF263F50);LinearLayout.LayoutParams q=new LinearLayout.LayoutParams(-1,-2);q.topMargin=dp(12);content.addView(walletButton,q);walletButton.setOnClickListener(v->{page="Portefeuille";render();});
     }
-    private int countWins(){int n=0;for(JSONObject o:currentTrades())if(o.optString("result").equals("Gagnant"))n++;return n;}
-    private int countLosses(){int n=0;for(JSONObject o:currentTrades())if(o.optString("result").equals("Perdant"))n++;return n;}
+    private int countWins(){int n=0;for(JSONObject o:currentTrades())if(isWin(o))n++;return n;}
+    private int countLosses(){int n=0;for(JSONObject o:currentTrades())if(isLoss(o))n++;return n;}
     private int ruleCount(){int n=0;for(JSONObject o:currentTrades())if(o.has("rulesRespected")&&o.optBoolean("rulesRespected"))n++;return n;}
     private void loadTrades(){try{JSONArray a=new JSONArray(prefs.getString("trades","[]"));for(int i=0;i<a.length();i++)trades.add(a.getJSONObject(i));}catch(Exception ignored){}}
     private void saveTrades(){JSONArray a=new JSONArray();for(JSONObject o:trades)a.put(o);prefs.edit().putString("trades",a.toString()).apply();}
