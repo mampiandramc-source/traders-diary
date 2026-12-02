@@ -208,11 +208,8 @@ public class MainActivity extends Activity {
         if(active!=null){
             String currency=active.optString("currency","USD");
             TextView balTitle=text(tr("SOLDE DU COMPTE","ACCOUNT BALANCE","SISA KAONTY"),11,MUTED,true);pad(balTitle,0,dp(24),0,dp(4));content.addView(balTitle);
-            LinearLayout main=walletCard("");
-            main.setBackground(shape(WALLET_PANEL,22,0));
-            main.addView(text(tr("SOLDE ACTUEL","CURRENT BALANCE","SISA ANKEHITRINY"),11,0xFFA0AFC0,true));
-            TextView current=text(money(currentBalance(active),currency),30,GREEN,true);pad(current,0,dp(22),0,dp(16));main.addView(current);
-            main.addView(text(tr("Solde initial + dépôts - retraits + P/L trading","Initial balance + deposits - withdrawals + trading P/L","Renivola voalohany + petra-bola - fisintonana + P/L trading"),11,MUTED,false));
+            LinearLayout main=premiumBalanceCard(active,currency);
+            LinearLayout.LayoutParams premiumLp=new LinearLayout.LayoutParams(-1,dp(226));premiumLp.topMargin=dp(12);content.addView(main,premiumLp);
             LinearLayout grid1=row();LinearLayout grid2=row();
             walletMetric(grid1,tr("DÉPÔTS","DEPOSITS","PETRA-BOLA"),money(deposits(active),currency),GREEN);
             walletMetric(grid1,tr("RETRAITS","WITHDRAWALS","FISINTONANA"),money(withdrawals(active),currency),RED);
@@ -239,6 +236,27 @@ public class MainActivity extends Activity {
         TextView createBtn=button(tr("CRÉER UN COMPTE","CREATE ACCOUNT","MAMORONA KAONTY"),GREEN);createBtn.setTextColor(0xFF071A19);
         LinearLayout.LayoutParams cb=new LinearLayout.LayoutParams(-1,dp(56));cb.topMargin=dp(16);content.addView(createBtn,cb);
         createBtn.setOnClickListener(v->{try{String n=newName.getText().toString().trim(),cur=newCurrency.getText().toString().trim().toUpperCase(Locale.ROOT);double initial=Double.parseDouble(newInitial.getText().toString().trim());if(n.isEmpty()||cur.isEmpty()||initial<0)throw new Exception();JSONObject a=new JSONObject();a.put("id",UUID.randomUUID().toString());a.put("name",n);a.put("currency",cur);a.put("initialBalance",initial);a.put("balance",initial);a.put("tradingPL",0);a.put("transactions",new JSONArray());accounts.add(a);selectedAccount=a.optString("id");saveAccounts();render();Toast.makeText(this,tr("Nouveau compte créé","New account created","Kaonty vaovao noforonina"),Toast.LENGTH_SHORT).show();}catch(Exception ex){Toast.makeText(this,tr("Remplis correctement les champs","Please complete all fields correctly","Fenoy tsara ny saha"),Toast.LENGTH_SHORT).show();}});
+    }
+    private LinearLayout premiumBalanceCard(JSONObject account,String currency){
+        FrameLayout frame=new FrameLayout(this);
+        GradientDrawable premium=new GradientDrawable(GradientDrawable.Orientation.TL_BR,new int[]{0xFF243B52,0xFF111E31,0xFF080F1B});
+        premium.setCornerRadius(dp(24));premium.setStroke(dp(1),0xFF52677A);frame.setBackground(premium);
+        frame.setClipToOutline(true);
+        TextView glow=text("◉",112,0x225CC9C0,true);glow.setGravity(Gravity.CENTER);FrameLayout.LayoutParams gp=new FrameLayout.LayoutParams(dp(150),dp(150),Gravity.RIGHT|Gravity.TOP);gp.rightMargin=dp(-24);gp.topMargin=dp(-28);frame.addView(glow,gp);
+        LinearLayout body=column();pad(body,22,18,22,16);frame.addView(body,new FrameLayout.LayoutParams(-1,-1));
+        LinearLayout top=row();TextView brand=text("TRADER'S DIARY",11,0xFFE5EDF5,true);brand.setLetterSpacing(.16f);top.addView(brand,new LinearLayout.LayoutParams(0,-2,1));TextView mark=text("VISA",23,0xFFEAF2FF,true);mark.setTypeface(android.graphics.Typeface.create("sans-serif-black",android.graphics.Typeface.BOLD_ITALIC));top.addView(mark);body.addView(top);
+        LinearLayout chipRow=row();chipRow.setGravity(Gravity.CENTER_VERTICAL);LinearLayout chip=new LinearLayout(this);chip.setBackground(shape(0xFFC7B58A,7,0xFFE8D9B4));chip.setOrientation(LinearLayout.VERTICAL);chip.setGravity(Gravity.CENTER);pad(chip,0,0,0,0);
+        android.graphics.drawable.GradientDrawable chipFill=new android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TL_BR,new int[]{0xFFE8D6A9,0xFF9E895C});chipFill.setCornerRadius(dp(7));chip.setBackground(chipFill);
+        android.widget.FrameLayout chipFrame=new FrameLayout(this);chipFrame.addView(chip,new FrameLayout.LayoutParams(dp(42),dp(31)));
+        android.view.View h=new android.view.View(this);h.setBackground(shape(0x66816F4A,1,0));FrameLayout.LayoutParams hp=new FrameLayout.LayoutParams(dp(34),dp(1),Gravity.CENTER);chipFrame.addView(h,hp);
+        android.view.View vline=new android.view.View(this);vline.setBackground(shape(0x66816F4A,1,0));FrameLayout.LayoutParams vp=new FrameLayout.LayoutParams(dp(1),dp(25),Gravity.CENTER);chipFrame.addView(vline,vp);
+        chipRow.addView(chipFrame);TextView contact=text(")))",17,0xFFB8C7D6,true);pad(contact,12,0,0,0);chipRow.addView(contact);body.addView(chipRow,new LinearLayout.LayoutParams(-1,dp(48)));
+        String id=account.optString("id","0000").replaceAll("[^A-Za-z0-9]","");String last=id.length()>4?id.substring(id.length()-4):String.format(Locale.US,"%4s",id).replace(' ','0');
+        TextView number=text("••••   ••••   ••••   "+last,14,0xFFD5DFEA,true);number.setLetterSpacing(.10f);pad(number,0,dp(5),0,dp(4));body.addView(number);
+        TextView label=text(tr("SOLDE DISPONIBLE","AVAILABLE BALANCE","SISA AZO AMPIASAINA"),9,0xFF9FB1C3,true);pad(label,0,dp(2),0,0);body.addView(label);
+        TextView amount=text(money(currentBalance(account),currency),27,0xFFFFFFFF,true);amount.setMaxLines(1);amount.setTextSize(27);amount.setLetterSpacing(-.02f);pad(amount,0,dp(1),0,0);body.addView(amount);
+        LinearLayout bottom=row();bottom.setGravity(Gravity.CENTER_VERTICAL);TextView owner=text(account.optString("name","TRADING ACCOUNT").toUpperCase(Locale.ROOT),9,0xFFB7C5D3,true);owner.setMaxLines(1);owner.setEllipsize(android.text.TextUtils.TruncateAt.END);bottom.addView(owner,new LinearLayout.LayoutParams(0,-2,1));TextView type=text("PREMIUM",8,0xFFD8C69D,true);type.setLetterSpacing(.18f);bottom.addView(type);body.addView(bottom,new LinearLayout.LayoutParams(-1,0,1));
+        return frame;
     }
     private void walletMetric(LinearLayout parent,String label,String value,int color){
         LinearLayout box=column();box.setBackground(shape(WALLET_PANEL,20,0));pad(box,14,18,10,18);
