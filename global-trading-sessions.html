@@ -36,6 +36,10 @@ body{
 .scene{position:absolute;inset:0}
 .layer{position:absolute;left:0;top:0;width:100%;height:100%;display:block;pointer-events:none}
 svg text{font-family:var(--font)}
+/* Nettoyage demandé : seuls les noms des villes sur la carte restent visibles. */
+svg text{display:none!important}
+svg text.map-label{display:block!important}
+.panel,.legend,.ovnote{display:none!important}
 
 #land{animation:fade 1.8s .15s ease both}
 .cap{will-change:opacity;
@@ -564,7 +568,7 @@ function buildScene(g){
     F += `<g class="rise" style="--d:${m.d}s">` +
       `<line x1="${s0[0].toFixed(1)}" y1="${s0[1].toFixed(1)}" x2="${e[0].toFixed(1)}" y2="${e[1].toFixed(1)}" stroke="${m.col}" stroke-opacity=".9" stroke-width="${(1.5 * gk).toFixed(1)}" stroke-linecap="round"/>` +
       `<rect x="${(ccx - w / 2).toFixed(1)}" y="${(ccy - h / 2).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx="${(3 * kk).toFixed(1)}" fill="rgba(4,12,30,.93)" stroke="${m.col}" stroke-width="${(1.6 * gk).toFixed(1)}" style="filter:drop-shadow(0 0 ${(5 * kk).toFixed(0)}px ${m.col})"/>` +
-      `<text x="${ccx.toFixed(1)}" y="${ccy.toFixed(1)}" text-anchor="middle" dominant-baseline="central" font-size="${(m.fs * kk).toFixed(1)}" font-weight="700" letter-spacing="${(m.fs * kk * .06).toFixed(1)}" fill="#fff">${m.t}</text></g>`;
+      `<text x="${ccx.toFixed(1)}" y="${ccy.toFixed(1)}" text-anchor="middle" dominant-baseline="central" font-size="${(m.fs * kk).toFixed(1)}" font-weight="700" letter-spacing="${(m.fs * kk * .06).toFixed(1)}" fill="#fff" class="map-label">${m.t}</text></g>`;
   });
   // traînée lumineuse New York
   F += `<g class="rise" style="--d:1.7s"><line x1="${X(407)}" y1="${Y(519)}" x2="${X(446)}" y2="${Y(483)}" stroke="#6fb0ff" stroke-opacity=".5" stroke-width="${7 * gk}" stroke-linecap="round" filter="url(#blur3)"/><line x1="${X(407)}" y1="${Y(519)}" x2="${X(446)}" y2="${Y(483)}" stroke="url(#gStreak)" stroke-width="${2.6 * gk}" stroke-linecap="round"/></g>`;
