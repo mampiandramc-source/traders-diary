@@ -292,8 +292,9 @@ public class MainActivity extends Activity {
         TextView end=text(sorted.isEmpty()?"—":sorted.get(sorted.size()-1).optString("date",""),9,MUTED,false);end.setGravity(Gravity.RIGHT);dates.addView(end,new LinearLayout.LayoutParams(0,-2,1));equityCard.addView(dates);
 
         LinearLayout tabs=row();tabs.setBackground(shape(PANEL2,12,0));pad(tabs,4,4,4,4);
-        TextView overview=button("OVERVIEW",GREEN);overview.setTextColor(0xFF071A19);TextView breakdown=button("BREAKDOWNS",PANEL2);breakdown.setTextColor(MUTED);
-        tabs.addView(overview,new LinearLayout.LayoutParams(0,dp(38),1));tabs.addView(breakdown,new LinearLayout.LayoutParams(0,dp(38),1));LinearLayout.LayoutParams tl=new LinearLayout.LayoutParams(-1,-2);tl.topMargin=dp(12);content.addView(tabs,tl);
+        TextView overview=text("OVERVIEW",11,0xFF071A19,true);overview.setGravity(Gravity.CENTER);overview.setSingleLine(true);overview.setIncludeFontPadding(false);overview.setBackground(shape(GREEN,10,0));
+        TextView breakdown=text("BREAKDOWN",11,MUTED,true);breakdown.setGravity(Gravity.CENTER);breakdown.setSingleLine(true);breakdown.setIncludeFontPadding(false);breakdown.setBackground(shape(PANEL2,10,0));
+        tabs.addView(overview,new LinearLayout.LayoutParams(0,dp(44),1));tabs.addView(breakdown,new LinearLayout.LayoutParams(0,dp(44),1));LinearLayout.LayoutParams tl=new LinearLayout.LayoutParams(-1,-2);tl.topMargin=dp(12);content.addView(tabs,tl);
         overview.setOnClickListener(v->{overview.setBackground(shape(GREEN,10,0));overview.setTextColor(0xFF071A19);breakdown.setBackground(shape(PANEL2,10,0));breakdown.setTextColor(MUTED);});
         breakdown.setOnClickListener(v->{overview.setBackground(shape(PANEL2,10,0));overview.setTextColor(MUTED);breakdown.setBackground(shape(GREEN,10,0));breakdown.setTextColor(0xFF071A19);});
 
@@ -312,8 +313,11 @@ public class MainActivity extends Activity {
 
         LinearLayout calendar=card(content);
         LinearLayout ch=row();ch.addView(text("P&L CALENDAR",11,MUTED,true),new LinearLayout.LayoutParams(0,-2,1));
-        TextView prev=text("‹",24,WHITE,true);prev.setGravity(Gravity.CENTER);ch.addView(prev);TextView month=text(new SimpleDateFormat("MMM yyyy",Locale.US).format(analyticsMonth.getTime()).toUpperCase(Locale.US),11,WHITE,true);month.setGravity(Gravity.CENTER);pad(month,dp(8),0,dp(8),0);ch.addView(month);TextView next=text("›",24,WHITE,true);next.setGravity(Gravity.CENTER);ch.addView(next);calendar.addView(ch);
-        prev.setOnClickListener(v->{analyticsMonth.add(Calendar.MONTH,-1);render();});next.setOnClickListener(v->{analyticsMonth.add(Calendar.MONTH,1);render();});
+        TextView prev=text("‹",26,WHITE,true);prev.setGravity(Gravity.CENTER);prev.setIncludeFontPadding(false);prev.setBackground(shape(PANEL2,10,CARD_STROKE));prev.setClickable(true);prev.setFocusable(true);ch.addView(prev,new LinearLayout.LayoutParams(dp(42),dp(42)));
+        TextView month=text(new SimpleDateFormat("MMM yyyy",Locale.US).format(analyticsMonth.getTime()).toUpperCase(Locale.US),11,WHITE,true);month.setGravity(Gravity.CENTER);pad(month,8,0,8,0);ch.addView(month,new LinearLayout.LayoutParams(-2,dp(42)));
+        TextView next=text("›",26,WHITE,true);next.setGravity(Gravity.CENTER);next.setIncludeFontPadding(false);next.setBackground(shape(PANEL2,10,CARD_STROKE));next.setClickable(true);next.setFocusable(true);ch.addView(next,new LinearLayout.LayoutParams(dp(42),dp(42)));calendar.addView(ch);
+        prev.setOnClickListener(v->{analyticsMonth.add(Calendar.MONTH,-1);analyticsMonth.set(Calendar.DAY_OF_MONTH,1);render();});
+        next.setOnClickListener(v->{analyticsMonth.add(Calendar.MONTH,1);analyticsMonth.set(Calendar.DAY_OF_MONTH,1);render();});
         LinearLayout dayNames=row();String[] days={"MON","TUE","WED","THU","FRI","SAT","SUN"};for(String d:days){TextView t=text(d,8,MUTED,true);t.setGravity(Gravity.CENTER);dayNames.addView(t,new LinearLayout.LayoutParams(0,dp(25),1));}TextView weekHead=text("WEEK",8,MUTED,true);weekHead.setGravity(Gravity.CENTER);dayNames.addView(weekHead,new LinearLayout.LayoutParams(dp(42),dp(25)));calendar.addView(dayNames);
         Calendar first=(Calendar)analyticsMonth.clone();first.set(Calendar.DAY_OF_MONTH,1);int offset=(first.get(Calendar.DAY_OF_WEEK)+5)%7;int count=first.getActualMaximum(Calendar.DAY_OF_MONTH);int weeks=(offset+count+6)/7;
         HashMap<Integer,Double> daily=new HashMap<>();for(JSONObject o:trades){if(!isWin(o)&&!isLoss(o))continue;try{Calendar d=Calendar.getInstance();d.setTime(new SimpleDateFormat("yyyy-MM-dd",Locale.US).parse(o.optString("date")));if(d.get(Calendar.YEAR)==analyticsMonth.get(Calendar.YEAR)&&d.get(Calendar.MONTH)==analyticsMonth.get(Calendar.MONTH)){int day=d.get(Calendar.DAY_OF_MONTH);daily.put(day,daily.getOrDefault(day,0.0)+tradePnl(o));}}catch(Exception ignored){}}
