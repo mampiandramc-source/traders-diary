@@ -271,7 +271,8 @@ public class MainActivity extends Activity {
         for(JSONObject o:sorted){
             if(isWin(o)){wins++;closed++;double p=tradePnl(o);total+=p;grossWin+=Math.max(0,p);avgWin+=p;}
             else if(isLoss(o)){losses++;closed++;double p=tradePnl(o);total+=p;grossLoss+=Math.abs(Math.min(0,p));avgLoss+=Math.abs(p);}
-            else if(isBE(o)){breakEvens++;closed++;}\n            else if(isOpen(o))opens++;
+            else if(isBE(o)){breakEvens++;closed++;}
+            else if(isOpen(o))opens++;
         }
         if(wins>0)avgWin/=wins;if(losses>0)avgLoss/=losses;
         for(JSONObject o:sorted)if(isWin(o)||isLoss(o)){equity+=tradePnl(o);maxEquity=Math.max(maxEquity,equity);drawdown=Math.max(drawdown,maxEquity-equity);}
