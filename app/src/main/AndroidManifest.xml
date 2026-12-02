@@ -1,11 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <application
-        android:allowBackup="true"
+        android:allowBackup="false"
         android:icon="@drawable/traders_diary_logo"
         android:roundIcon="@drawable/traders_diary_logo"
         android:label="Trader's Diary"
-        android:supportsRtl="true"
         android:theme="@style/Theme.TradersDiary">
         <activity
             android:name=".MainActivity"
