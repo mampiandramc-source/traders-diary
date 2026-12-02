@@ -318,15 +318,35 @@ public class MainActivity extends Activity {
         LinearLayout analysis=card(breakdownPanel);
         analysis.addView(text("PERFORMANCE BREAKDOWN",11,MUTED,true));
         LinearLayout stats=row();stat(stats,"WINS",String.valueOf(wins),GREEN);stat(stats,"LOSSES",String.valueOf(losses),RED);stat(stats,"BE",String.valueOf(breakEvens),BLUE);stat(stats,"OPEN",String.valueOf(opens),MUTED);analysis.addView(stats);
-        TextView rate=text(String.format(Locale.US,"WIN RATE  %.1f%%",winRate),11,WHITE,true);pad(rate,0,dp(12),0,dp(6));analysis.addView(rate);
-        View bar=new View(this);bar.setBackground(shape(PANEL2,5,0));
-        FrameLayout barWrap=new FrameLayout(this);barWrap.addView(bar,new FrameLayout.LayoutParams(-1,dp(7)));
-        View fill=new View(this);fill.setBackground(shape(GREEN,5,0));FrameLayout.LayoutParams fp=new FrameLayout.LayoutParams((int)(getResources().getDisplayMetrics().widthPixels*.82f*winRate/100.0),dp(7),Gravity.LEFT);barWrap.addView(fill,fp);analysis.addView(barWrap);
-        LinearLayout rr=row();rr.setPadding(0,dp(16),0,0);rr.addView(rrMetric("ALL TRADES",ratio(avgRR),WHITE),new LinearLayout.LayoutParams(0,-2,1));rr.addView(rrMetric("ON WINS",ratio(winRR),GREEN),new LinearLayout.LayoutParams(0,-2,1));rr.addView(rrMetric("ON LOSSES",ratio(lossRR),RED),new LinearLayout.LayoutParams(0,-2,1));analysis.addView(rr);
+        int decisive=wins+losses;
+        double decisiveWinRate=decisive==0?0:wins*100.0/decisive;
+        double decisiveLossRate=decisive==0?0:losses*100.0/decisive;
+        LinearLayout rates=row();rates.setPadding(0,dp(16),0,dp(8));
+        rates.addView(rrMetric("WIN RATE",String.format(Locale.US,"%.1f%%",decisiveWinRate),GREEN),new LinearLayout.LayoutParams(0,-2,1));
+        rates.addView(rrMetric("LOSS RATE",String.format(Locale.US,"%.1f%%",decisiveLossRate),RED),new LinearLayout.LayoutParams(0,-2,1));
+        rates.addView(rrMetric("BREAK EVEN",String.format(Locale.US,"%.1f%%",closed==0?0:breakEvens*100.0/closed),BLUE),new LinearLayout.LayoutParams(0,-2,1));
+        analysis.addView(rates);
+        LinearLayout rr=row();rr.setPadding(0,dp(12),0,dp(8));
+        rr.addView(rrMetric("AVG R:R",ratio(avgRR),WHITE),new LinearLayout.LayoutParams(0,-2,1));
+        rr.addView(rrMetric("WIN R:R",ratio(winRR),GREEN),new LinearLayout.LayoutParams(0,-2,1));
+        rr.addView(rrMetric("LOSS R:R",ratio(lossRR),RED),new LinearLayout.LayoutParams(0,-2,1));
+        analysis.addView(rr);
+        LinearLayout extra1=row();extra1.setPadding(0,dp(12),0,dp(4));
+        extra1.addView(rrMetric("AVG WIN",moneySigned(avgWin),GREEN),new LinearLayout.LayoutParams(0,-2,1));
+        extra1.addView(rrMetric("AVG LOSS",moneySigned(avgLoss),RED),new LinearLayout.LayoutParams(0,-2,1));
+        extra1.addView(rrMetric("EXPECTANCY",moneySigned(expectancy),expectancy>=0?GREEN:RED),new LinearLayout.LayoutParams(0,-2,1));
+        analysis.addView(extra1);
+        LinearLayout extra2=row();extra2.setPadding(0,dp(8),0,0);
+        extra2.addView(rrMetric("PROFIT FACTOR",String.format(Locale.US,"%.2f",factor),factor>=1?GREEN:RED),new LinearLayout.LayoutParams(0,-2,1));
+        extra2.addView(rrMetric("TOTAL P&L",moneySigned(total),total>=0?GREEN:RED),new LinearLayout.LayoutParams(0,-2,1));
+        analysis.addView(extra2);
 
         LinearLayout direction=card(breakdownPanel);direction.addView(text("LONG VS SHORT",11,MUTED,true));
         LinearLayout tableHead=row();tableHead.addView(tableCell("DIRECTION",1));tableHead.addView(tableCell("TRADES",1));tableHead.addView(tableCell("WIN %",1));tableHead.addView(tableCell("AVG R:R",1));tableHead.addView(tableCell("P&L",1));direction.addView(tableHead);
         addDirectionRow(direction,true);addDirectionRow(direction,false);
+
+        addGroupedBreakdown(breakdownPanel,"BY ASSET","symbol");
+        addGroupedBreakdown(breakdownPanel,"BY SESSION","session");
 
         overviewPanel.setVisibility(View.VISIBLE);breakdownPanel.setVisibility(View.GONE);
         content.addView(overviewPanel);content.addView(breakdownPanel);
@@ -351,6 +371,38 @@ public class MainActivity extends Activity {
             calendar.addView(week);
         }
         TextView note=text(tr("Les montants P&L sont saisis dans chaque trade. Les trades existants sans P&L restent à 0.","P&L amounts are entered on each trade. Existing trades without P&L remain at 0.","Ampidirina isaky ny trade ny P&L. 0 ny trade taloha tsy misy P&L."),10,MUTED,false);pad(note,0,dp(10),0,0);calendar.addView(note);
+    }
+    private void addGroupedBreakdown(LinearLayout parent,String title,String field){
+        TreeMap<String,ArrayList<JSONObject>> groups=new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
+        for(JSONObject o:trades){
+            String name=o.optString(field,"").trim();
+            if(name.isEmpty())name=tr("Non renseigné","Unspecified","Tsy voafaritra");
+            ArrayList<JSONObject> list=groups.get(name);if(list==null){list=new ArrayList<>();groups.put(name,list);}list.add(o);
+        }
+        LinearLayout box=card(parent);box.addView(text(title,11,MUTED,true));
+        if(groups.isEmpty()){box.addView(text(tr("Aucune donnée disponible","No data available","Tsy misy angona"),11,MUTED,false));return;}
+        LinearLayout head=row();
+        String[] headers={field.equals("symbol")?"ASSET":"SESSION","TRADES","WIN %","LOSS %","AVG R:R","P&L"};
+        float[] weights={1.45f,.75f,.85f,.85f,.95f,1.0f};
+        for(int i=0;i<headers.length;i++){TextView t=tableCell(headers[i],1);head.addView(t,new LinearLayout.LayoutParams(0,-2,weights[i]));}
+        box.addView(head);
+        for(Map.Entry<String,ArrayList<JSONObject>> entry:groups.entrySet()){
+            ArrayList<JSONObject> list=entry.getValue();int w=0,l=0,be=0,opened=0;double pnl=0,rrTotal=0;int rrCount=0;
+            for(JSONObject o:list){
+                if(isWin(o)){w++;pnl+=tradePnl(o);}
+                else if(isLoss(o)){l++;pnl+=tradePnl(o);}
+                else if(isBE(o))be++;else if(isOpen(o))opened++;
+                if(isWin(o)||isLoss(o)){double r=rrOf(o);if(r>0){rrTotal+=r;rrCount++;}}
+            }
+            int decided=w+l;String[] values={entry.getKey(),String.valueOf(list.size()),decided==0?"—":String.format(Locale.US,"%.1f",w*100.0/decided),decided==0?"—":String.format(Locale.US,"%.1f",l*100.0/decided),rrCount==0?"—":String.format(Locale.US,"1:%.2f",rrTotal/rrCount),moneyCompact(pnl)};
+            LinearLayout line=row();
+            for(int i=0;i<values.length;i++){
+                int color=i==2?GREEN:i==3?RED:i==5?(pnl>=0?GREEN:RED):WHITE;
+                TextView t=text(values[i],8,color,i==0||i==5);t.setGravity(i==0?Gravity.CENTER_VERTICAL:Gravity.CENTER);t.setSingleLine(true);t.setEllipsize(android.text.TextUtils.TruncateAt.END);t.setPadding(dp(1),dp(10),dp(1),dp(10));
+                line.addView(t,new LinearLayout.LayoutParams(0,-2,weights[i]));
+            }
+            box.addView(line);
+        }
     }
     private boolean isBE(JSONObject o){String r=o.optString("result","");return r.equalsIgnoreCase("Break-even")||r.equalsIgnoreCase("Break even")||r.equalsIgnoreCase("BE")||r.equalsIgnoreCase("Équilibre")||r.equalsIgnoreCase("Breakeven");}
     private class OutcomeCircleView extends View{
