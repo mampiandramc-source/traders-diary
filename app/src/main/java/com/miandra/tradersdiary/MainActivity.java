@@ -200,7 +200,7 @@ public class MainActivity extends Activity {
             account.setOnClickListener(v->{selectedAccount=a.optString("id");saveAccounts();render();});
         }
         if(active!=null){
-            String currency=active.optString("currency,"USD");
+            String currency=active.optString("currency","USD");
             TextView balTitle=text(tr("SOLDE DU COMPTE","ACCOUNT BALANCE","SISA KAONTY"),11,MUTED,true);pad(balTitle,0,dp(24),0,dp(4));content.addView(balTitle);
             LinearLayout main=walletCard("");
             main.setBackground(shape(0xFF171E30,22,0));
