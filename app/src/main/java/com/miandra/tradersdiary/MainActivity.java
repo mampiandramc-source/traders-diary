@@ -5,6 +5,8 @@ import android.animation.ValueAnimator;
 import android.graphics.*;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.content.SharedPreferences;
 import android.content.Intent;
 import android.net.Uri;
@@ -31,6 +33,16 @@ public class MainActivity extends Activity {
     private final ArrayList<JSONObject> trades=new ArrayList<>();
     private final ArrayList<JSONObject> accounts=new ArrayList<>();
     private String selectedAccount="";
+    private final Handler sessionHandler = new Handler(Looper.getMainLooper());
+    private TextView sessionTicker;
+    private final Runnable sessionTick = new Runnable() {
+        @Override public void run() {
+            if (sessionTicker != null && page.equals("Accueil")) {
+                sessionTicker.setText(buildSessionStatus());
+                sessionHandler.postDelayed(this, 1000);
+            }
+        }
+    };
     private static final int REQUEST_EXPORT_JSON=4101, REQUEST_IMPORT_JSON=4102;
 
     @Override public void onCreate(Bundle state){
@@ -82,6 +94,7 @@ public class MainActivity extends Activity {
         EditText e=new EditText(this);e.setSingleLine(true);e.setTextSize(14);e.setTextColor(WHITE);e.setHintTextColor(MUTED);e.setHint(hint);e.setInputType(type);e.setBackground(shape(PANEL2,10,CARD_STROKE));pad(e,12,8,12,8);return e;
     }
     private void render(){
+        sessionHandler.removeCallbacks(sessionTick);sessionTicker=null;
         content.removeAllViews();content.setPadding(dp(18),dp(8),dp(18),dp(20));
         if(page.equals("Accueil"))home();else if(page.equals("Journal"))journal();else if(page.equals("Ajouter"))addTrade();else if(page.equals("Portefeuille"))portfolio();else if(page.equals("Paramètres"))settings();else if(page.equals("Analyses"))analytics();else more();
         nav.removeAllViews();
@@ -108,7 +121,7 @@ public class MainActivity extends Activity {
         balance.addView(text(tr("Trades enregistrés","Trades recorded","Trades voatahiry"),12,MUTED,false));
         LinearLayout stats=row();stats.setPadding(0,dp(15),0,0);
         stat(stats,tr("GAGNANTS","WINS","FANDRESENA"),String.valueOf(countWins()),GREEN);stat(stats,tr("PERDANTS","LOSSES","FAHAresena"),String.valueOf(countLosses()),RED);stat(stats,tr("RÈGLES","RULES","FITSIPIKA"),String.valueOf(ruleCount()),BLUE);balance.addView(stats);
-        addMarketSessionCard();
+        addSessionTicker();
         section(content,tr("Accès rapide","Quick access","Fidirana haingana"),tr("Enregistre chaque décision, pas seulement le résultat.","Record every decision, not just the result.","Raketo ny fanapahan-kevitra rehetra."));
         TextView add=button("+  "+tr("NOUVEAU TRADE","NEW TRADE","TRADE VAOVAO"),0xFF176B62);LinearLayout.LayoutParams bp=new LinearLayout.LayoutParams(-1,-2);bp.topMargin=dp(12);content.addView(add,bp);add.setOnClickListener(v->{page="Ajouter";render();});
         LinearLayout recent=card(content);recent.addView(text(tr("DERNIERS TRADES","RECENT TRADES","TRADES FARANY"),11,BLUE,true));
@@ -116,32 +129,79 @@ public class MainActivity extends Activity {
         else for(int i=Math.max(0,trades.size()-3);i<trades.size();i++)tradeLine(recent,trades.get(i));
         LinearLayout bb=card(content);bb.addView(text(tr("CHECKLIST BBMA","BBMA CHECKLIST","LISITRA BBMA"),14,WHITE,true));bb.addView(text("HTF : CSM · CSD · CSA\nTF1 : CSM · CSD · MID BB\nTF2 : ExtA · ExtB · AdvE · Magic E\nTF3 : MLV · Flat BB\n"+tr("Stochastic : surachat · survente · divergence","Stochastic: overbought · oversold · divergence","Stochastic: overbought · oversold · divergence"),12,MUTED,false));
     }
-    private void addMarketSessionCard(){
-        LinearLayout shell=card(content);
-        shell.setBackground(shape(0xFF101E2A,20,0xFF294356));
-        pad(shell,10,10,10,10);
-        LinearLayout top=row();
-        TextView title=text(tr("MARCHÉS MONDIAUX","GLOBAL MARKETS","TSENA MANERAN-TANY"),10,0xFFAAB9C8,true);
-        title.setLetterSpacing(.13f);
-        top.addView(title,new LinearLayout.LayoutParams(0,-2,1));
-        shell.addView(top);
-        WebView map=new WebView(this);
-        map.setBackgroundColor(Color.TRANSPARENT);
-        map.setVerticalScrollBarEnabled(false);
-        map.setHorizontalScrollBarEnabled(false);
-        map.setOverScrollMode(View.OVER_SCROLL_NEVER);
-        map.setNestedScrollingEnabled(false);
-        WebSettings settings=map.getSettings();
-        settings.setJavaScriptEnabled(true);
-        settings.setDomStorageEnabled(false);
-        settings.setSupportZoom(false);
-        settings.setBuiltInZoomControls(false);
-        settings.setDisplayZoomControls(false);
-        map.setLayerType(View.LAYER_TYPE_HARDWARE,null);
-        LinearLayout.LayoutParams mapLp=new LinearLayout.LayoutParams(-1,dp(205));
-        mapLp.topMargin=dp(8);
-        shell.addView(map,mapLp);
-        map.loadUrl("file:///android_asset/global-trading-sessions.html");
+    private void addSessionTicker(){
+        LinearLayout line=row();
+        line.setGravity(Gravity.CENTER_VERTICAL);
+        pad(line,0,dp(12),0,dp(10));
+        TextView dot=text("●",9,GREEN,true);
+        dot.setGravity(Gravity.CENTER);
+        line.addView(dot);
+        TextView label=text(tr("MARCHÉ","MARKET","TSENA"),9,MUTED,true);
+        label.setLetterSpacing(.12f);
+        LinearLayout.LayoutParams labelLp=new LinearLayout.LayoutParams(-2,-2);
+        labelLp.leftMargin=dp(7);
+        line.addView(label,labelLp);
+        sessionTicker=text("",11,GREEN,true);
+        sessionTicker.setGravity(Gravity.CENTER_VERTICAL);
+        sessionTicker.setSingleLine(false);
+        sessionTicker.setMaxLines(2);
+        LinearLayout.LayoutParams statusLp=new LinearLayout.LayoutParams(0,-2,1);
+        statusLp.leftMargin=dp(10);
+        line.addView(sessionTicker,statusLp);
+        content.addView(line);
+        sessionTicker.setText(buildSessionStatus());
+        sessionHandler.postDelayed(sessionTick,1000);
+    }
+    private static class SessionInfo {
+        String name;
+        long target;
+        boolean active;
+        SessionInfo(String n,long t,boolean a){name=n;target=t;active=a;}
+    }
+    private SessionInfo getSession(String name,String zone,int openHour,int closeHour,long now){
+        TimeZone tz=TimeZone.getTimeZone(zone);
+        GregorianCalendar local=new GregorianCalendar(tz,Locale.US);
+        local.setTimeInMillis(now);
+        int minute=local.get(GregorianCalendar.HOUR_OF_DAY)*60+local.get(GregorianCalendar.MINUTE);
+        int open=openHour*60, close=closeHour*60;
+        boolean active=minute>=open && minute<close;
+        GregorianCalendar target=(GregorianCalendar)local.clone();
+        target.set(GregorianCalendar.SECOND,0);
+        target.set(GregorianCalendar.MILLISECOND,0);
+        if(active){
+            target.set(GregorianCalendar.HOUR_OF_DAY,closeHour);
+            target.set(GregorianCalendar.MINUTE,0);
+        }else{
+            if(minute>=close)target.add(GregorianCalendar.DAY_OF_MONTH,1);
+            target.set(GregorianCalendar.HOUR_OF_DAY,openHour);
+            target.set(GregorianCalendar.MINUTE,0);
+        }
+        return new SessionInfo(name,target.getTimeInMillis(),active);
+    }
+    private String countdown(long millis){
+        long seconds=Math.max(0,millis/1000);
+        long hours=seconds/3600, minutes=(seconds%3600)/60, secs=seconds%60;
+        return String.format(Locale.US,"%02d:%02d:%02d",hours,minutes,secs);
+    }
+    private String buildSessionStatus(){
+        long now=System.currentTimeMillis();
+        SessionInfo[] sessions={
+            getSession("SYDNEY","Australia/Sydney",8,17,now),
+            getSession("TOKYO","Asia/Tokyo",9,18,now),
+            getSession("LONDON","Europe/London",8,17,now),
+            getSession("NEW YORK","America/New_York",8,17,now)
+        };
+        StringBuilder active=new StringBuilder();
+        SessionInfo next=null;
+        for(SessionInfo s:sessions){
+            if(s.active){
+                if(active.length()>0)active.append("  ·  ");
+                active.append(s.name).append("  ").append(countdown(s.target-now));
+            }else if(next==null || s.target<next.target)next=s;
+        }
+        if(active.length()>0)return tr("OUVERT  ·  ","OPEN  ·  ","MISOKATRA  ·  ")+active.toString();
+        if(next==null)return tr("Aucune session","No session","Tsy misy session");
+        return tr("PROCHAINE  ·  ","NEXT  ·  ","MANARAKA  ·  ")+next.name+"  "+countdown(next.target-now);
     }
     private void stat(LinearLayout parent,String name,String value,int color){
         LinearLayout box=column();box.addView(text(value,22,color,true));box.addView(text(name,9,MUTED,true));parent.addView(box,new LinearLayout.LayoutParams(0,-2,1));
