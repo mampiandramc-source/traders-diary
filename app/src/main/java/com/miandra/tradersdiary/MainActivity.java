@@ -16,7 +16,7 @@ import java.text.SimpleDateFormat;
 import java.util.*;
 
 public class MainActivity extends Activity {
-    private static int BG=0xFF0A1116, PANEL=0xFF121E26, PANEL2=0xFF182630, WHITE=0xFFEAF0F4, MUTED=0xFF8FA1AD, BLUE=0xFF5C9CCB, GREEN=0xFF20D6A0, RED=0xFFFF626A;
+    private static int BG=0xFF0A1116, PANEL=0xFF121E26, PANEL2=0xFF182630, WHITE=0xFFEAF0F4, MUTED=0xFF8FA1AD, BLUE=0xFF5C9CCB, GREEN=0xFF20D6A0, RED=0xFFFF626A, NAV_BG=0xFF101A21, HERO=0xFF172B38, HERO_TEXT=0xFFA9C2D2, CARD_STROKE=0xFF233541, WALLET_PANEL=0xFF171E30, WALLET_ACTIVE=0xFF102A29;
     private SplashView splash;
     private LinearLayout root, content, nav;
     private SharedPreferences prefs;
@@ -27,7 +27,7 @@ public class MainActivity extends Activity {
 
     @Override public void onCreate(Bundle state){
         super.onCreate(state);
-        getWindow().setStatusBarColor(BG); getWindow().setNavigationBarColor(BG);
+        getWindow().setStatusBarColor(BG); getWindow().setNavigationBarColor(NAV_BG);
         prefs=getSharedPreferences("traders_diary",MODE_PRIVATE); applyTheme(); loadTrades(); loadAccounts();
         splash=new SplashView(); setContentView(splash);
         splash.postDelayed(()->{splash.stopAnimation(); showApp();},4000);
@@ -35,8 +35,8 @@ public class MainActivity extends Activity {
     @Override protected void onDestroy(){if(splash!=null)splash.stopAnimation();super.onDestroy();}
     private void applyTheme(){
         boolean light=prefs!=null && prefs.getString("theme","Dark").equals("Light");
-        if(light){BG=0xFFF1F4F6;PANEL=0xFFFFFFFF;PANEL2=0xFFE8EEF2;WHITE=0xFF17232B;MUTED=0xFF60717C;BLUE=0xFF286B9A;GREEN=0xFF087F62;RED=0xFFD64B55;}
-        else{BG=0xFF0A1116;PANEL=0xFF121E26;PANEL2=0xFF182630;WHITE=0xFFEAF0F4;MUTED=0xFF8FA1AD;BLUE=0xFF5C9CCB;GREEN=0xFF20D6A0;RED=0xFFFF626A;}
+        if(light){BG=0xFFF1F4F6;PANEL=0xFFFFFFFF;PANEL2=0xFFE8EEF2;WHITE=0xFF17232B;MUTED=0xFF60717C;BLUE=0xFF286B9A;GREEN=0xFF087F62;RED=0xFFD64B55;NAV_BG=0xFFE5EBEF;HERO=0xFFDCEBE8;HERO_TEXT=0xFF315D56;CARD_STROKE=0xFFD5DEE4;WALLET_PANEL=0xFFE7EDF5;WALLET_ACTIVE=0xFFDCEFEA;}
+        else{BG=0xFF0A1116;PANEL=0xFF121E26;PANEL2=0xFF182630;WHITE=0xFFEAF0F4;MUTED=0xFF8FA1AD;BLUE=0xFF5C9CCB;GREEN=0xFF20D6A0;RED=0xFFFF626A;NAV_BG=0xFF101A21;HERO=0xFF172B38;HERO_TEXT=0xFFA9C2D2;CARD_STROKE=0xFF233541;WALLET_PANEL=0xFF171E30;WALLET_ACTIVE=0xFF102A29;}
     }
     private String lang(){return prefs==null?"Français":prefs.getString("language","Français");}
     private String tr(String fr,String en,String mg){if(lang().equals("English"))return en;if(lang().equals("Malagasy"))return mg;return fr;}
@@ -46,7 +46,7 @@ public class MainActivity extends Activity {
         content=new LinearLayout(this);content.setOrientation(LinearLayout.VERTICAL);
         ScrollView scroll=new ScrollView(this);scroll.setFillViewport(true);scroll.addView(content,new ScrollView.LayoutParams(-1,-2));
         root.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));
-        nav=new LinearLayout(this);nav.setOrientation(LinearLayout.HORIZONTAL);nav.setBackgroundColor(0xFF101A21);nav.setPadding(dp(5),dp(8),dp(5),dp(8));
+        nav=new LinearLayout(this);nav.setOrientation(LinearLayout.HORIZONTAL);nav.setBackgroundColor(NAV_BG);nav.setPadding(dp(5),dp(8),dp(5),dp(8));
         root.addView(nav,new LinearLayout.LayoutParams(-1,dp(64)));
         setContentView(root); render();
     }
@@ -64,7 +64,7 @@ public class MainActivity extends Activity {
         if(sub!=null){TextView b=text(sub,12,MUTED,false);parent.addView(b);}
     }
     private LinearLayout card(LinearLayout parent){
-        LinearLayout c=column();c.setBackground(shape(PANEL,16,0xFF233541));pad(c,16,14,16,14);
+        LinearLayout c=column();c.setBackground(shape(PANEL,16,CARD_STROKE));pad(c,16,14,16,14);
         LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.topMargin=dp(12);parent.addView(c,lp);return c;
     }
     private TextView button(String label,int color){
@@ -77,12 +77,12 @@ public class MainActivity extends Activity {
         content.removeAllViews();content.setPadding(dp(18),dp(8),dp(18),dp(20));
         if(page.equals("Accueil"))home();else if(page.equals("Journal"))journal();else if(page.equals("Ajouter"))addTrade();else if(page.equals("Portefeuille"))portfolio();else if(page.equals("Paramètres"))settings();else if(page.equals("Analyses"))analytics();else more();
         nav.removeAllViews();
-        String[] labels={"Accueil","Journal","Ajouter","Analyses","Portefeuille","Paramètres"};
-        String[] icons={"⌂","▤","+","◫","◉","⚙"};
+        String[] labels={"Accueil","Journal","Ajouter","Analyses","Portefeuille"};
+        String[] icons={"⌂","▤","+","◫","◉"};
         for(int i=0;i<labels.length;i++){
             final String target=labels[i];LinearLayout item=column();item.setGravity(Gravity.CENTER);
             TextView icon=text(icons[i],21,page.equals(target)?GREEN:MUTED,true);icon.setGravity(Gravity.CENTER);
-            TextView label=text(target.equals("Accueil")?tr("Accueil","Home","Fandraisana"):target.equals("Journal")?tr("Journal","Journal","Diary"):target.equals("Ajouter")?tr("Ajouter","Add","Hampiditra"):target.equals("Analyses")?tr("Analyses","Analytics","Fanadihadiana"):target.equals("Portefeuille")?tr("Portefeuille","Wallet","Kaonty"):tr("Paramètres","Settings","Fikirana"),9,page.equals(target)?GREEN:MUTED,true);label.setGravity(Gravity.CENTER);
+            TextView label=text(target.equals("Accueil")?tr("Accueil","Home","Fandraisana"):target.equals("Journal")?tr("Journal","Journal","Diary"):target.equals("Ajouter")?tr("Ajouter","Add","Hampiditra"):target.equals("Analyses")?tr("Analyses","Analytics","Fanadihadiana"):tr("Portefeuille","Wallet","Kaonty"),9,page.equals(target)?GREEN:MUTED,true);label.setGravity(Gravity.CENTER);
             item.addView(icon);item.addView(label);item.setOnClickListener(v->{page=target;render();});
             nav.addView(item,new LinearLayout.LayoutParams(0,-1,1));
         }
@@ -94,8 +94,8 @@ public class MainActivity extends Activity {
     }
     private void home(){
         header("TRADER'S DIARY  /  BBMA","Bonjour, trader","Reste concentré sur ton processus.");
-        LinearLayout balance=card(content);balance.setBackground(shape(0xFF172B38,16,0xFF29485B));
-        balance.addView(text("RÉSUMÉ DE TON JOURNAL",10,0xFFA9C2D2,true));
+        LinearLayout balance=card(content);balance.setBackground(shape(HERO,16,CARD_STROKE));
+        balance.addView(text(tr("RÉSUMÉ DE TON JOURNAL","JOURNAL SUMMARY","FAMINTINANA NY DIARY"),10,HERO_TEXT,true));
         TextView total=text(String.valueOf(trades.size()),32,WHITE,true);pad(total,0,8,0,0);balance.addView(total);
         balance.addView(text("Trades enregistrés",12,MUTED,false));
         LinearLayout stats=row();stats.setPadding(0,dp(15),0,0);
@@ -192,7 +192,7 @@ public class MainActivity extends Activity {
         JSONObject active=activeAccount();
         for(JSONObject a:accounts){
             boolean selected=a.optString("id").equals(selectedAccount);
-            LinearLayout account=column();account.setBackground(shape(selected?0xFF102A29:PANEL,18,selected?0:0xFF202B35));pad(account,18,16,18,16);
+            LinearLayout account=column();account.setBackground(shape(selected?WALLET_ACTIVE:PANEL,18,selected?0:CARD_STROKE));pad(account,18,16,18,16);
             LinearLayout.LayoutParams ap=new LinearLayout.LayoutParams(-1,-2);ap.topMargin=dp(12);content.addView(account,ap);
             LinearLayout r=row();TextView nm=text(a.optString("name"),15,WHITE,true);r.addView(nm,new LinearLayout.LayoutParams(0,-2,1));
             if(selected)r.addView(text("ACTIVE",11,GREEN,true));
@@ -203,7 +203,7 @@ public class MainActivity extends Activity {
             String currency=active.optString("currency","USD");
             TextView balTitle=text(tr("SOLDE DU COMPTE","ACCOUNT BALANCE","SISA KAONTY"),11,MUTED,true);pad(balTitle,0,dp(24),0,dp(4));content.addView(balTitle);
             LinearLayout main=walletCard("");
-            main.setBackground(shape(0xFF171E30,22,0));
+            main.setBackground(shape(WALLET_PANEL,22,0));
             main.addView(text(tr("SOLDE ACTUEL","CURRENT BALANCE","SISA ANKEHITRINY"),11,0xFFA0AFC0,true));
             TextView current=text(money(currentBalance(active),currency),30,GREEN,true);pad(current,0,dp(22),0,dp(16));main.addView(current);
             main.addView(text(tr("Solde initial + dépôts - retraits + P/L trading","Initial balance + deposits - withdrawals + trading P/L","Renivola voalohany + petra-bola - fisintonana + P/L trading"),11,MUTED,false));
@@ -235,7 +235,7 @@ public class MainActivity extends Activity {
         createBtn.setOnClickListener(v->{try{String n=newName.getText().toString().trim(),cur=newCurrency.getText().toString().trim().toUpperCase(Locale.ROOT);double initial=Double.parseDouble(newInitial.getText().toString().trim());if(n.isEmpty()||cur.isEmpty()||initial<0)throw new Exception();JSONObject a=new JSONObject();a.put("id",UUID.randomUUID().toString());a.put("name",n);a.put("currency",cur);a.put("initialBalance",initial);a.put("balance",initial);a.put("tradingPL",0);a.put("transactions",new JSONArray());accounts.add(a);selectedAccount=a.optString("id");saveAccounts();render();Toast.makeText(this,tr("Nouveau compte créé","New account created","Kaonty vaovao noforonina"),Toast.LENGTH_SHORT).show();}catch(Exception ex){Toast.makeText(this,tr("Remplis correctement les champs","Please complete all fields correctly","Fenoy tsara ny saha"),Toast.LENGTH_SHORT).show();}});
     }
     private void walletMetric(LinearLayout parent,String label,String value,int color){
-        LinearLayout box=column();box.setBackground(shape(0xFF171E30,20,0));pad(box,14,18,10,18);
+        LinearLayout box=column();box.setBackground(shape(WALLET_PANEL,20,0));pad(box,14,18,10,18);
         TextView l=text(label,10,MUTED,true);box.addView(l);TextView v=text(value,20,color,true);pad(v,0,dp(18),0,0);box.addView(v);
         LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(0,-2,1);p.setMargins(dp(0),dp(12),dp(8),0);parent.addView(box,p);
     }
@@ -249,9 +249,9 @@ public class MainActivity extends Activity {
     }
     private void settings(){
         header("PERSONNALISATION","Paramètres","Adapte l'application à tes préférences.");
-        LinearLayout theme=card(content);theme.addView(text("THÈME DE L'APPLICATION",13,WHITE,true));Spinner themes=spinner(new String[]{"Dark","Light"});themes.setSelection(prefs.getString("theme","Dark").equals("Light")?1:0);theme.addView(themes);themes.setOnItemSelectedListener(new android.widget.AdapterView.OnItemSelectedListener(){public void onNothingSelected(android.widget.AdapterView<?> p){}public void onItemSelected(android.widget.AdapterView<?> p,View v,int pos,long id){String value=pos==1?"Light":"Dark";if(!prefs.getString("theme","Dark").equals(value)){prefs.edit().putString("theme",value).apply();applyTheme();getWindow().setStatusBarColor(BG);getWindow().setNavigationBarColor(BG);render();}}});
-        LinearLayout language=card(content);language.addView(text("LANGUE / LANGUAGE",13,WHITE,true));Spinner langs=spinner(new String[]{"Français","English","Malagasy"});String current=lang();langs.setSelection(current.equals("English")?1:current.equals("Malagasy")?2:0);langs.setOnItemSelectedListener(new android.widget.AdapterView.OnItemSelectedListener(){public void onNothingSelected(android.widget.AdapterView<?> p){}public void onItemSelected(android.widget.AdapterView<?> p,View v,int pos,long id){String value=pos==1?"English":pos==2?"Malagasy":"Français";if(!lang().equals(value)){prefs.edit().putString("language",value).apply();render();}}});
-        LinearLayout info=card(content);info.addView(text("STOCKAGE",13,WHITE,true));info.addView(text("Trades et portefeuilles sont sauvegardés localement sur cet appareil.",12,MUTED,false));
+        LinearLayout theme=card(content);theme.addView(text(tr("THÈME DE L'APPLICATION","APP THEME","LOHAHEVITRA"),13,WHITE,true));Spinner themes=spinner(new String[]{"Dark","Light"});themes.setSelection(prefs.getString("theme","Dark").equals("Light")?1:0);theme.addView(themes);themes.setOnItemSelectedListener(new android.widget.AdapterView.OnItemSelectedListener(){public void onNothingSelected(android.widget.AdapterView<?> p){}public void onItemSelected(android.widget.AdapterView<?> p,View v,int pos,long id){String value=pos==1?"Light":"Dark";if(!prefs.getString("theme","Dark").equals(value)){prefs.edit().putString("theme",value).apply();applyTheme();getWindow().setStatusBarColor(BG);getWindow().setNavigationBarColor(NAV_BG);if(root!=null)root.setBackgroundColor(BG);if(nav!=null)nav.setBackgroundColor(NAV_BG);render();}}});
+        LinearLayout language=card(content);language.addView(text(tr("LANGUE / LANGUAGE","LANGUAGE","TENY"),13,WHITE,true));Spinner langs=spinner(new String[]{"Français","English","Malagasy"});String current=lang();langs.setSelection(current.equals("English")?1:current.equals("Malagasy")?2:0);langs.setOnItemSelectedListener(new android.widget.AdapterView.OnItemSelectedListener(){public void onNothingSelected(android.widget.AdapterView<?> p){}public void onItemSelected(android.widget.AdapterView<?> p,View v,int pos,long id){String value=pos==1?"English":pos==2?"Malagasy":"Français";if(!lang().equals(value)){prefs.edit().putString("language",value).apply();render();}}});
+        LinearLayout info=card(content);info.addView(text(tr("STOCKAGE","STORAGE","FITAHIRIZANA"),13,WHITE,true));info.addView(text(tr("Trades et portefeuilles sont sauvegardés localement sur cet appareil.","Trades and portfolios are stored locally on this device.","Voatahiry ato amin’ity finday ity ny trade sy ny kaonty."),12,MUTED,false));
     }
     private void more(){
         header("ESPACE PERSONNEL","Plus","Outils et préférences.");
