@@ -1,7 +1,7 @@
 from pathlib import Path
 from PIL import Image
 
-source = Path("assets/logo")
+source = Path("assets/icon-only.png")
 target = Path("app/src/main/res/drawable-nodpi/traders_diary_logo.png")
 target.parent.mkdir(parents=True, exist_ok=True)
 
