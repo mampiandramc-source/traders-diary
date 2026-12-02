@@ -106,12 +106,41 @@ public class MainActivity extends Activity {
         balance.addView(text(tr("Trades enregistrés","Trades recorded","Trades voatahiry"),12,MUTED,false));
         LinearLayout stats=row();stats.setPadding(0,dp(15),0,0);
         stat(stats,tr("GAGNANTS","WINS","FANDRESENA"),String.valueOf(countWins()),GREEN);stat(stats,tr("PERDANTS","LOSSES","FAHAresena"),String.valueOf(countLosses()),RED);stat(stats,tr("RÈGLES","RULES","FITSIPIKA"),String.valueOf(ruleCount()),BLUE);balance.addView(stats);
+        addMarketSessionCard();
         section(content,tr("Accès rapide","Quick access","Fidirana haingana"),tr("Enregistre chaque décision, pas seulement le résultat.","Record every decision, not just the result.","Raketo ny fanapahan-kevitra rehetra."));
         TextView add=button("+  "+tr("NOUVEAU TRADE","NEW TRADE","TRADE VAOVAO"),0xFF176B62);LinearLayout.LayoutParams bp=new LinearLayout.LayoutParams(-1,-2);bp.topMargin=dp(12);content.addView(add,bp);add.setOnClickListener(v->{page="Ajouter";render();});
         LinearLayout recent=card(content);recent.addView(text(tr("DERNIERS TRADES","RECENT TRADES","TRADES FARANY"),11,BLUE,true));
         if(trades.isEmpty())recent.addView(text(tr("Aucun trade pour le moment. Ton historique apparaîtra ici.","No trades yet. Your history will appear here.","Tsy mbola misy trade. Hiseho eto ny tantaranao."),13,MUTED,false));
         else for(int i=Math.max(0,trades.size()-3);i<trades.size();i++)tradeLine(recent,trades.get(i));
         LinearLayout bb=card(content);bb.addView(text(tr("CHECKLIST BBMA","BBMA CHECKLIST","LISITRA BBMA"),14,WHITE,true));bb.addView(text("HTF : CSM · CSD · CSA\nTF1 : CSM · CSD · MID BB\nTF2 : ExtA · ExtB · AdvE · Magic E\nTF3 : MLV · Flat BB\n"+tr("Stochastic : surachat · survente · divergence","Stochastic: overbought · oversold · divergence","Stochastic: overbought · oversold · divergence"),12,MUTED,false));
+    }
+    private void addMarketSessionCard(){
+        java.util.Calendar now=java.util.Calendar.getInstance(java.util.TimeZone.getTimeZone("Indian/Antananarivo"));
+        int hour=now.get(java.util.Calendar.HOUR_OF_DAY),minute=now.get(java.util.Calendar.MINUTE),day=now.get(java.util.Calendar.DAY_OF_WEEK);
+        boolean weekday=day!=java.util.Calendar.SATURDAY&&day!=java.util.Calendar.SUNDAY;
+        String[] names={"Sydney","Tokyo","London","New York"};
+        int[] starts={7,3,11,16},ends={16,12,20,25};
+        int activeCount=0;StringBuilder active=new StringBuilder();String nextName="";int nextMinutes=100000;
+        int current=hour*60+minute;
+        for(int i=0;i<names.length;i++){
+            int start=starts[i]*60,end=(ends[i]%24)*60;
+            boolean isOpen=weekday&&(ends[i]>=24?(current>=start||current<end):(current>=start&&current<end));
+            if(isOpen){if(activeCount>0)active.append("  ·  ");active.append(names[i]);activeCount++;}
+            int delta=(start-current+1440)%1440;if(delta==0)delta=1440;
+            if(delta<nextMinutes){nextMinutes=delta;nextName=names[i];}
+        }
+        boolean marketOpen=weekday&&activeCount>0;
+        String headline=marketOpen?active.toString():tr("Marché fermé","Market closed","Mikatona ny tsena");
+        String sub=marketOpen?tr("SESSION EN COURS · HEURE DE MADAGASCAR","LIVE SESSION · MADAGASCAR TIME","FOTOANA MISOKATRA · ORA MADAGASIKARA"):tr("PROCHAINE OUVERTURE · "+nextName,"NEXT SESSION · "+nextName,"FISOKAFANA MANARAKA · "+nextName);
+        int until=nextMinutes;String countdown=String.format(Locale.US,"%02dh %02dm",until/60,until%60);
+        LinearLayout shell=card(content);shell.setBackground(shape(0xFF101E2A,20,0xFF294356));pad(shell,17,17,17,17);
+        LinearLayout top=row();TextView title=text(tr("MARCHÉS MONDIAUX","GLOBAL MARKETS","TSENA MANERAN-TANY"),10,0xFFAAB9C8,true);title.setLetterSpacing(.13f);top.addView(title,new LinearLayout.LayoutParams(0,-2,1));
+        TextView live=text(marketOpen?tr("● LIVE","● LIVE","● MISOKATRA"):tr("○ CLOSED","○ CLOSED","○ MIKATONA"),9,marketOpen?GREEN:0xFF9AA8B7,true);top.addView(live);shell.addView(top);
+        TextView main=text(headline,22,WHITE,true);pad(main,0,dp(17),0,dp(3));shell.addView(main);
+        shell.addView(text(sub,9,0xFF8FA6B9,true));
+        LinearLayout bottom=row();bottom.setGravity(Gravity.CENTER_VERTICAL);TextView clock=text(marketOpen?tr("Forex market active","Forex market active","Forex misokatra"):tr("Reprise dans","Opens in","Hisokatra afaka"),11,MUTED,false);bottom.addView(clock,new LinearLayout.LayoutParams(0,-2,1));TextView timer=text(countdown,14,0xFFD9E5EF,true);bottom.addView(timer);pad(bottom,0,dp(14),0,0);shell.addView(bottom);
+        LinearLayout bars=row();bars.setGravity(Gravity.CENTER_VERTICAL);String[] labels={"SYD","TYO","LDN","NYC"};for(int i=0;i<4;i++){final int idx=i;boolean on=weekday&&(ends[i]>=24?(current>=starts[i]*60||current<(ends[i]%24)*60):(current>=starts[i]*60&&current<ends[i]*60));LinearLayout segment=column();segment.setGravity(Gravity.CENTER);View line=new View(this);line.setBackground(shape(on?GREEN:0xFF344454,5,0));segment.addView(line,new LinearLayout.LayoutParams(-1,dp(4)));TextView lab=text(labels[i],8,on?0xFFDCE8F1:0xFF738496,true);pad(lab,0,dp(5),0,0);segment.addView(lab);LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,-2,1);lp.setMargins(dp(2),0,dp(2),0);bars.addView(segment,lp);}pad(bars,0,dp(12),0,0);shell.addView(bars);
+        shell.addView(text(tr("Horaires indicatifs · fuseau UTC+3","Indicative hours · UTC+3 time zone","Ora tombanana · UTC+3"),9,0xFF71879A,false));
     }
     private void stat(LinearLayout parent,String name,String value,int color){
         LinearLayout box=column();box.addView(text(value,22,color,true));box.addView(text(name,9,MUTED,true));parent.addView(box,new LinearLayout.LayoutParams(0,-2,1));
