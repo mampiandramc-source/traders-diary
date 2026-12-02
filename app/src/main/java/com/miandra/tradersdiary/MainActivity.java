@@ -280,10 +280,6 @@ public class MainActivity extends Activity {
         double factor=grossLoss==0?(grossWin>0?grossWin:0):grossWin/grossLoss;
         double avgRR=averageRR(sorted,false),winRR=averageRR(sorted,true),lossRR=averageRR(sorted,false,true);
 
-        LinearLayout k1=row();metricTile(k1,"TOTAL P&L",moneySigned(total),total>=0?GREEN:RED);metricTile(k1,"EXPECTANCY / TRADE",moneySigned(expectancy),expectancy>=0?GREEN:RED);content.addView(k1);
-        LinearLayout k2=row();metricTile(k2,"WIN RATE",String.format(Locale.US,"%.1f%%",winRate),GREEN);metricTile(k2,"MAX DRAWDOWN",moneySigned(-drawdown),drawdown>0?RED:MUTED);content.addView(k2);
-        LinearLayout k3=row();metricTile(k3,"PROFIT FACTOR",String.format(Locale.US,"%.2f",factor),factor>=1?GREEN:RED);metricTile(k3,"AVG WIN",moneySigned(avgWin),GREEN);content.addView(k3);
-
         LinearLayout equityCard=card(content);
         LinearLayout er=row();er.addView(text(tr("COURBE DE CAPITAL","EQUITY CURVE","TETIK’NY KAPITALY"),11,MUTED,true),new LinearLayout.LayoutParams(0,-2,1));
         TextView equityValue=text(moneySigned(total),17,total>=0?GREEN:RED,true);er.addView(equityValue);equityCard.addView(er);
