@@ -127,33 +127,33 @@ public class MainActivity extends Activity {
     private void addTrade(){
         header(tr("NOUVELLE ENTRÉE","NEW ENTRY","FAMPIDIRANA VAOVAO"),tr("Ajouter un trade","Add a trade","Hampiditra trade"),tr("Prends le temps de documenter ton setup.","Take time to document your setup.","Raketo tsara ny setup-nao."));
         LinearLayout form=card(content);
-        EditText date=addField(form,"DATE","AAAA-MM-JJ  (ex. 2026-12-02)",InputType.TYPE_CLASS_DATETIME);
+        EditText date=addField(form,tr("DATE","DATE","DATY"),tr("AAAA-MM-JJ  (ex. 2026-12-02)","YYYY-MM-DD (e.g. 2026-12-02)","YYYY-MM-DD (oh: 2026-12-02)"),InputType.TYPE_CLASS_DATETIME);
         date.setText(new SimpleDateFormat("yyyy-MM-dd",Locale.getDefault()).format(new Date()));
-        EditText symbol=addField(form,"PAIRE / ACTIF","EURUSD, XAUUSD, NAS100…",InputType.TYPE_CLASS_TEXT);
-        TextView dl=text("DIRECTION",11,MUTED,true);pad(dl,0,12,0,5);form.addView(dl);
-        Spinner direction=spinner(new String[]{"Achat / Buy","Vente / Sell"});form.addView(direction);
-        EditText entry=addField(form,"ENTRY","Prix d'entrée",InputType.TYPE_CLASS_NUMBER|InputType.TYPE_NUMBER_FLAG_DECIMAL|InputType.TYPE_NUMBER_FLAG_SIGNED);
+        EditText symbol=addField(form,tr("PAIRE / ACTIF","PAIR / ASSET","PAIR / FANANANA"),"EURUSD, XAUUSD, NAS100…",InputType.TYPE_CLASS_TEXT);
+        TextView dl=text(tr("DIRECTION","DIRECTION","LALANA"),11,MUTED,true);pad(dl,0,12,0,5);form.addView(dl);
+        Spinner direction=spinner(new String[]{tr("Achat / Buy","Buy","Mividy"),tr("Vente / Sell","Sell","Mivarotra")});form.addView(direction);
+        EditText entry=addField(form,"ENTRY",tr("Prix d'entrée","Entry price","Vidin'ny fidirana"),InputType.TYPE_CLASS_NUMBER|InputType.TYPE_NUMBER_FLAG_DECIMAL|InputType.TYPE_NUMBER_FLAG_SIGNED);
         EditText tp=addField(form,"TAKE PROFIT","TP",InputType.TYPE_CLASS_NUMBER|InputType.TYPE_NUMBER_FLAG_DECIMAL|InputType.TYPE_NUMBER_FLAG_SIGNED);
         EditText sl=addField(form,"STOP LOSS","SL",InputType.TYPE_CLASS_NUMBER|InputType.TYPE_NUMBER_FLAG_DECIMAL|InputType.TYPE_NUMBER_FLAG_SIGNED);
-        TextView sess=text("SESSION",11,MUTED,true);pad(sess,0,12,0,5);form.addView(sess);Spinner session=spinner(new String[]{"Asiatique","Londres","New York","Autre"});form.addView(session);
-        TextView result=text("RÉSULTAT",11,MUTED,true);pad(result,0,12,0,5);form.addView(result);Spinner outcome=spinner(new String[]{"En attente","Gagnant","Perdant","Break-even"});form.addView(outcome);
-        EditText before=addField(form,"ÉTAT D'ESPRIT AVANT","Calme, stressé, impatient…",InputType.TYPE_CLASS_TEXT);
-        EditText after=addField(form,"ÉTAT D'ESPRIT APRÈS","Serein, frustré, satisfait…",InputType.TYPE_CLASS_TEXT);
-        TextView check=text("ANALYSE BBMA",14,WHITE,true);pad(check,0,18,0,4);form.addView(check);
+        TextView sess=text(tr("SESSION","SESSION","FOTOANA"),11,MUTED,true);pad(sess,0,12,0,5);form.addView(sess);Spinner session=spinner(new String[]{tr("Asiatique","Asian","Azia"),"London","New York",tr("Autre","Other","Hafa")});form.addView(session);
+        TextView result=text(tr("RÉSULTAT","RESULT","VOKATRA"),11,MUTED,true);pad(result,0,12,0,5);form.addView(result);Spinner outcome=spinner(new String[]{tr("En attente","Pending","Miandry"),tr("Gagnant","Win","Fandresena"),tr("Perdant","Loss","Faharesena"),"Break-even"});form.addView(outcome);
+        EditText before=addField(form,tr("ÉTAT D'ESPRIT AVANT","MINDSET BEFORE","TOE-TSAINA TALOHAN'NY"),tr("Calme, stressé, impatient…","Calm, stressed, impatient…","Tony, mitebiteby, maika…"),InputType.TYPE_CLASS_TEXT);
+        EditText after=addField(form,tr("ÉTAT D'ESPRIT APRÈS","MINDSET AFTER","TOE-TSAINA AORIAN'NY"),tr("Serein, frustré, satisfait…","Calm, frustrated, satisfied…","Tony, kivy, afa-po…"),InputType.TYPE_CLASS_TEXT);
+        TextView check=text(tr("ANALYSE BBMA","BBMA ANALYSIS","FANDINIHANA BBMA"),14,WHITE,true);pad(check,0,18,0,4);form.addView(check);
         String[] checklist={"HTF — CSM","HTF — CSD","HTF — CSA","TF1 — CSM","TF1 — CSD","TF1 — MID BB","TF2 — ExtA","TF2 — ExtB","TF2 — AdvE","TF2 — Magic E","TF3 — MLV","TF3 — Flat BB","Stochastic — Survente","Stochastic — Surachat","Stochastic — Divergence"};
         ArrayList<CheckBox> checks=new ArrayList<>();
         for(String s:checklist){CheckBox cb=new CheckBox(this);cb.setText(s);cb.setTextColor(MUTED);cb.setTextSize(12);checks.add(cb);form.addView(cb);}
-        EditText note=addField(form,"NOTES / RESPECT DES RÈGLES","Setup, confirmation, erreurs…",InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_FLAG_MULTI_LINE);
-        EditText beforeShot=addField(form,"SCREENSHOT AVANT (LIEN DRIVE)","Coller le lien Google Drive",InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_URI);
-        EditText afterShot=addField(form,"SCREENSHOT APRÈS (LIEN DRIVE)","Coller le lien Google Drive",InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_URI);
-        TextView save=button("ENREGISTRER LE TRADE",0xFF176B62);LinearLayout.LayoutParams sp=new LinearLayout.LayoutParams(-1,dp(50));sp.topMargin=dp(20);form.addView(save,sp);
+        EditText note=addField(form,tr("NOTES / RESPECT DES RÈGLES","NOTES / RULES FOLLOWED","FANAMARIHANA / FANARAHANA FITSIPIKA"),tr("Setup, confirmation, erreurs…","Setup, confirmation, mistakes…","Setup, fanamafisana, hadisoana…"),InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_FLAG_MULTI_LINE);
+        EditText beforeShot=addField(form,tr("SCREENSHOT AVANT (LIEN DRIVE)","BEFORE SCREENSHOT (DRIVE LINK)","SARY ALOHAN'NY (ROHY DRIVE)"),tr("Coller le lien Google Drive","Paste Google Drive link","Apetaho ny rohy Google Drive"),InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_URI);
+        EditText afterShot=addField(form,tr("SCREENSHOT APRÈS (LIEN DRIVE)","AFTER SCREENSHOT (DRIVE LINK)","SARY AORIAN'NY (ROHY DRIVE)"),tr("Coller le lien Google Drive","Paste Google Drive link","Apetaho ny rohy Google Drive"),InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_URI);
+        TextView save=button(tr("ENREGISTRER LE TRADE","SAVE TRADE","TEHIRIZO NY TRADE"),0xFF176B62);LinearLayout.LayoutParams sp=new LinearLayout.LayoutParams(-1,dp(50));sp.topMargin=dp(20);form.addView(save,sp);
         save.setOnClickListener(v->{
-            if(symbol.getText().toString().trim().isEmpty()){symbol.setError("Indique la paire ou l'actif");return;}
+            if(symbol.getText().toString().trim().isEmpty()){symbol.setError(tr("Indique la paire ou l'actif","Enter a pair or asset","Ampidiro ny pair na fananana"));return;}
             try{
                 JSONObject o=new JSONObject();o.put("date",date.getText().toString());o.put("symbol",symbol.getText().toString());o.put("direction",direction.getSelectedItem().toString());o.put("entry",entry.getText().toString());o.put("tp",tp.getText().toString());o.put("sl",sl.getText().toString());o.put("session",session.getSelectedItem().toString());o.put("result",outcome.getSelectedItem().toString());o.put("before",before.getText().toString());o.put("after",after.getText().toString());o.put("notes",note.getText().toString());o.put("shotBefore",beforeShot.getText().toString());o.put("shotAfter",afterShot.getText().toString());
                 JSONArray arr=new JSONArray();for(CheckBox cb:checks)if(cb.isChecked())arr.put(cb.getText().toString());o.put("bbma",arr);
-                trades.add(o);saveTrades();page="Journal";render();Toast.makeText(this,"Trade enregistré",Toast.LENGTH_SHORT).show();
-            }catch(Exception ex){Toast.makeText(this,"Erreur d'enregistrement",Toast.LENGTH_SHORT).show();}
+                trades.add(o);saveTrades();page="Journal";render();Toast.makeText(this,tr("Trade enregistré","Trade saved","Voatahiry ny trade"),Toast.LENGTH_SHORT).show();
+            }catch(Exception ex){Toast.makeText(this,tr("Erreur d'enregistrement","Save error","Nisy hadisoana tamin'ny fitahirizana"),Toast.LENGTH_SHORT).show();}
         });
     }
     private Spinner spinner(String[] items){
@@ -249,7 +249,7 @@ public class MainActivity extends Activity {
     }
     private void settings(){
         header(tr("PERSONNALISATION","PERSONALIZATION","FANARAHANA"),tr("Paramètres","Settings","Fikirana"),tr("Adapte l'application à tes préférences.","Customize the app to your preferences.","Amboary araka ny safidinao ny rindranasa."));
-        LinearLayout theme=card(content);theme.addView(text(tr("THÈME DE L'APPLICATION","APP THEME","LOHAHEVITRA"),13,WHITE,true));Spinner themes=spinner(new String[]{"Dark","Light"});themes.setSelection(prefs.getString("theme","Dark").equals("Light")?1:0);theme.addView(themes);themes.setOnItemSelectedListener(new android.widget.AdapterView.OnItemSelectedListener(){public void onNothingSelected(android.widget.AdapterView<?> p){}public void onItemSelected(android.widget.AdapterView<?> p,View v,int pos,long id){String value=pos==1?"Light":"Dark";if(!prefs.getString("theme","Dark").equals(value)){prefs.edit().putString("theme",value).apply();applyTheme();getWindow().setStatusBarColor(BG);getWindow().setNavigationBarColor(NAV_BG);if(root!=null)root.setBackgroundColor(BG);if(nav!=null)nav.setBackgroundColor(NAV_BG);render();}}});
+        LinearLayout theme=card(content);theme.addView(text(tr("THÈME DE L'APPLICATION","APP THEME","LOHAHEVITRA"),13,WHITE,true));Spinner themes=spinner(new String[]{tr("Sombre","Dark","Maizina"),tr("Clair","Light","Mazava")});themes.setSelection(prefs.getString("theme","Dark").equals("Light")?1:0);theme.addView(themes);themes.setOnItemSelectedListener(new android.widget.AdapterView.OnItemSelectedListener(){public void onNothingSelected(android.widget.AdapterView<?> p){}public void onItemSelected(android.widget.AdapterView<?> p,View v,int pos,long id){String value=pos==1?"Light":"Dark";if(!prefs.getString("theme","Dark").equals(value)){prefs.edit().putString("theme",value).apply();applyTheme();getWindow().setStatusBarColor(BG);getWindow().setNavigationBarColor(NAV_BG);if(root!=null)root.setBackgroundColor(BG);if(nav!=null)nav.setBackgroundColor(NAV_BG);render();}}});
         LinearLayout language=card(content);language.addView(text(tr("LANGUE / LANGUAGE","LANGUAGE","TENY"),13,WHITE,true));Spinner langs=spinner(new String[]{"Français","English","Malagasy"});String current=lang();langs.setSelection(current.equals("English")?1:current.equals("Malagasy")?2:0);langs.setOnItemSelectedListener(new android.widget.AdapterView.OnItemSelectedListener(){public void onNothingSelected(android.widget.AdapterView<?> p){}public void onItemSelected(android.widget.AdapterView<?> p,View v,int pos,long id){String value=pos==1?"English":pos==2?"Malagasy":"Français";if(!lang().equals(value)){prefs.edit().putString("language",value).apply();render();}}});
         LinearLayout info=card(content);info.addView(text(tr("STOCKAGE","STORAGE","FITAHIRIZANA"),13,WHITE,true));info.addView(text(tr("Trades et portefeuilles sont sauvegardés localement sur cet appareil.","Trades and portfolios are stored locally on this device.","Voatahiry ato amin’ity finday ity ny trade sy ny kaonty."),12,MUTED,false));
     }
