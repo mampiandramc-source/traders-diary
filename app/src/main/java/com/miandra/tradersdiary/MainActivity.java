@@ -260,7 +260,7 @@ public class MainActivity extends Activity {
     private void analytics(){
         content.setPadding(dp(16),dp(12),dp(16),dp(24));
         LinearLayout top=row();
-        TextView title=text("ANALYTICS",20,WHITE,true);top.addView(title,new LinearLayout.LayoutParams(0,-2,1));
+        TextView title=text(tr("ANALYSES","ANALYTICS","FANDINIHANA"),20,WHITE,true);top.addView(title,new LinearLayout.LayoutParams(0,-2,1));
         TextView gear=text("⚙",22,WHITE,true);gear.setOnClickListener(v->{page="Paramètres";render();});top.addView(gear);
         content.addView(top);
         TextView subtitle=text(tr("Performance réelle de ton journal","Real performance from your journal","Ny vokatra tena izy ao amin'ny diary"),11,MUTED,false);pad(subtitle,0,dp(4),0,dp(10));content.addView(subtitle);
@@ -285,7 +285,7 @@ public class MainActivity extends Activity {
         LinearLayout k3=row();metricTile(k3,"PROFIT FACTOR",String.format(Locale.US,"%.2f",factor),factor>=1?GREEN:RED);metricTile(k3,"AVG WIN",moneySigned(avgWin),GREEN);content.addView(k3);
 
         LinearLayout equityCard=card(content);
-        LinearLayout er=row();er.addView(text("EQUITY CURVE",11,MUTED,true),new LinearLayout.LayoutParams(0,-2,1));
+        LinearLayout er=row();er.addView(text(tr("COURBE DE CAPITAL","EQUITY CURVE","TETIK’NY KAPITALY"),11,MUTED,true),new LinearLayout.LayoutParams(0,-2,1));
         TextView equityValue=text(moneySigned(total),17,total>=0?GREEN:RED,true);er.addView(equityValue);equityCard.addView(er);
         EquityCurveView curve=new EquityCurveView(sorted);LinearLayout.LayoutParams curveLp=new LinearLayout.LayoutParams(-1,dp(155));curveLp.topMargin=dp(12);equityCard.addView(curve,curveLp);
         LinearLayout dates=row();dates.addView(text(sorted.isEmpty()?"—":sorted.get(0).optString("date",""),9,MUTED,false),new LinearLayout.LayoutParams(0,-2,1));
@@ -293,15 +293,15 @@ public class MainActivity extends Activity {
         TextView end=text(sorted.isEmpty()?"—":sorted.get(sorted.size()-1).optString("date",""),9,MUTED,false);end.setGravity(Gravity.RIGHT);dates.addView(end,new LinearLayout.LayoutParams(0,-2,1));equityCard.addView(dates);
 
         LinearLayout tabs=row();tabs.setBackground(shape(PANEL2,12,0));pad(tabs,4,4,4,4);
-        TextView overview=text("OVERVIEW",11,0xFF071A19,true);overview.setGravity(Gravity.CENTER);overview.setSingleLine(true);overview.setIncludeFontPadding(false);overview.setBackground(shape(GREEN,10,0));
-        TextView breakdown=text("BREAKDOWN",11,MUTED,true);breakdown.setGravity(Gravity.CENTER);breakdown.setSingleLine(true);breakdown.setIncludeFontPadding(false);breakdown.setBackground(shape(PANEL2,10,0));
+        TextView overview=text(tr("VUE D’ENSEMBLE","OVERVIEW","TOPIMASO"),11,0xFF071A19,true);overview.setGravity(Gravity.CENTER);overview.setSingleLine(true);overview.setIncludeFontPadding(false);overview.setBackground(shape(GREEN,10,0));
+        TextView breakdown=text(tr("DÉTAIL","BREAKDOWN","ANTSIPIRIANY"),11,MUTED,true);breakdown.setGravity(Gravity.CENTER);breakdown.setSingleLine(true);breakdown.setIncludeFontPadding(false);breakdown.setBackground(shape(PANEL2,10,0));
         tabs.addView(overview,new LinearLayout.LayoutParams(0,dp(44),1));tabs.addView(breakdown,new LinearLayout.LayoutParams(0,dp(44),1));LinearLayout.LayoutParams tl=new LinearLayout.LayoutParams(-1,-2);tl.topMargin=dp(12);content.addView(tabs,tl);
         overview.setOnClickListener(v->{overview.setBackground(shape(GREEN,10,0));overview.setTextColor(0xFF071A19);breakdown.setBackground(shape(PANEL2,10,0));breakdown.setTextColor(MUTED);});
         breakdown.setOnClickListener(v->{overview.setBackground(shape(PANEL2,10,0));overview.setTextColor(MUTED);breakdown.setBackground(shape(GREEN,10,0));breakdown.setTextColor(0xFF071A19);});
 
         LinearLayout overviewPanel=column();
         LinearLayout overviewCard=card(overviewPanel);
-        overviewCard.addView(text("TRADE OUTCOME OVERVIEW",11,MUTED,true));
+        overviewCard.addView(text(tr("RÉSULTATS DES TRADES","TRADE OUTCOME OVERVIEW","VOKATRY NY TRADE"),11,MUTED,true));
         LinearLayout circles=row();circles.setGravity(Gravity.CENTER);circles.setPadding(0,dp(18),0,dp(8));
         circles.addView(new OutcomeCircleView("WIN",wins,closed,0xFF20D6A0),new LinearLayout.LayoutParams(0,dp(112),1));
         circles.addView(new OutcomeCircleView("LOSS",losses,closed,0xFFFF626A),new LinearLayout.LayoutParams(0,dp(112),1));
@@ -317,12 +317,12 @@ public class MainActivity extends Activity {
 
         LinearLayout breakdownPanel=column();
         LinearLayout analysis=card(breakdownPanel);
-        analysis.addView(text("PERFORMANCE BREAKDOWN",11,MUTED,true));
-        LinearLayout stats=row();stat(stats,"WINS",String.valueOf(wins),GREEN);stat(stats,"LOSSES",String.valueOf(losses),RED);stat(stats,"BE",String.valueOf(breakEvens),BLUE);stat(stats,"OPEN",String.valueOf(opens),MUTED);analysis.addView(stats);
+        analysis.addView(text(tr("DÉTAIL DES PERFORMANCES","PERFORMANCE BREAKDOWN","ANTSIPIRIAN’NY VOKATRA"),11,MUTED,true));
+        LinearLayout stats=row();stat(stats,tr("GAINS","WINS","FANDRESENA"),String.valueOf(wins),GREEN);stat(stats,tr("PERTES","LOSSES","FAHAResena"),String.valueOf(losses),RED);stat(stats,"BE",String.valueOf(breakEvens),BLUE);stat(stats,tr("EN COURS","OPEN","MISOKATRA"),String.valueOf(opens),MUTED);analysis.addView(stats);
         int decisive=wins+losses;
         
         LinearLayout rr=row();rr.setPadding(0,dp(16),0,dp(8));
-        rr.addView(rrMetric("AVG R:R",ratio(avgRR),WHITE),new LinearLayout.LayoutParams(0,-2,1));
+        rr.addView(rrMetric(tr("R:R MOYEN","AVG R:R","R:R SALAN’ISA"),ratio(avgRR),WHITE),new LinearLayout.LayoutParams(0,-2,1));
         rr.addView(rrMetric(tr("WIN R:R","WIN R:R","WIN R:R"),ratio(winRR),GREEN),new LinearLayout.LayoutParams(0,-2,1));
         rr.addView(rrMetric(tr("LOSS R:R","LOSS R:R","LOSS R:R"),ratio(lossRR),RED),new LinearLayout.LayoutParams(0,-2,1));
         analysis.addView(rr);
@@ -331,12 +331,12 @@ public class MainActivity extends Activity {
         analysis.addView(beRow);
         LinearLayout extra1=row();extra1.setPadding(0,dp(12),0,dp(4));
         extra1.addView(rrMetric("AVG WIN",moneySigned(avgWin),GREEN),new LinearLayout.LayoutParams(0,-2,1));
-        extra1.addView(rrMetric("AVG LOSS",moneySigned(avgLoss),RED),new LinearLayout.LayoutParams(0,-2,1));
-        extra1.addView(rrMetric("EXPECTANCY",moneySigned(expectancy),expectancy>=0?GREEN:RED),new LinearLayout.LayoutParams(0,-2,1));
+        extra1.addView(rrMetric(tr("PERTE MOYENNE","AVG LOSS","FATIANTOKA SALAN’ISA"),moneySigned(avgLoss),RED),new LinearLayout.LayoutParams(0,-2,1));
+        extra1.addView(rrMetric(tr("ESPÉRANCE","EXPECTANCY","TOMBANA"),moneySigned(expectancy),expectancy>=0?GREEN:RED),new LinearLayout.LayoutParams(0,-2,1));
         analysis.addView(extra1);
         LinearLayout extra2=row();extra2.setPadding(0,dp(8),0,0);
         extra2.addView(rrMetric("PROFIT FACTOR",String.format(Locale.US,"%.2f",factor),factor>=1?GREEN:RED),new LinearLayout.LayoutParams(0,-2,1));
-        extra2.addView(rrMetric("TOTAL P&L",moneySigned(total),total>=0?GREEN:RED),new LinearLayout.LayoutParams(0,-2,1));
+        extra2.addView(rrMetric(tr("P&L TOTAL","TOTAL P&L","P&L TOTAL"),moneySigned(total),total>=0?GREEN:RED),new LinearLayout.LayoutParams(0,-2,1));
         analysis.addView(extra2);
         double bestTrade=Double.NEGATIVE_INFINITY,worstTrade=Double.POSITIVE_INFINITY;
         boolean hasBest=false,hasWorst=false;
@@ -352,7 +352,7 @@ public class MainActivity extends Activity {
         extremes.addView(rrMetric(tr("PIRE TRADE","WORST TRADE","VAROTRA RATSY INDRINDRA"),hasWorst?moneySigned(worstTrade):"—",RED),new LinearLayout.LayoutParams(0,-2,1));
         analysis.addView(extremes);
 
-        LinearLayout direction=card(breakdownPanel);direction.addView(text("LONG VS SHORT",11,MUTED,true));
+        LinearLayout direction=card(breakdownPanel);direction.addView(text(tr("ACHAT VS VENTE","LONG VS SHORT","MIVIDY VS MIVAROTRA"),11,MUTED,true));
         LinearLayout tableHead=row();tableHead.addView(tableCell("DIRECTION",1));tableHead.addView(tableCell("TRADES",1));tableHead.addView(tableCell("WIN %",1));tableHead.addView(tableCell("AVG R:R",1));tableHead.addView(tableCell("P&L",1));direction.addView(tableHead);
         addDirectionRow(direction,true);addDirectionRow(direction,false);
 
@@ -365,7 +365,7 @@ public class MainActivity extends Activity {
         breakdown.setOnClickListener(v->{overview.setBackground(shape(PANEL2,10,0));overview.setTextColor(MUTED);breakdown.setBackground(shape(GREEN,10,0));breakdown.setTextColor(0xFF071A19);overviewPanel.setVisibility(View.GONE);breakdownPanel.setVisibility(View.VISIBLE);});
 
         LinearLayout calendar=card(content);
-        LinearLayout ch=row();ch.addView(text("P&L CALENDAR",11,MUTED,true),new LinearLayout.LayoutParams(0,-2,1));
+        LinearLayout ch=row();ch.addView(text(tr("CALENDRIER P&L","P&L CALENDAR","KALENDRIE P&L"),11,MUTED,true),new LinearLayout.LayoutParams(0,-2,1));
         TextView prev=text("‹",26,WHITE,true);prev.setGravity(Gravity.CENTER);prev.setIncludeFontPadding(false);prev.setBackground(shape(PANEL2,10,CARD_STROKE));prev.setClickable(true);prev.setFocusable(true);ch.addView(prev,new LinearLayout.LayoutParams(dp(42),dp(42)));
         TextView month=text(new SimpleDateFormat("MMM yyyy",Locale.US).format(analyticsMonth.getTime()).toUpperCase(Locale.US),11,WHITE,true);month.setGravity(Gravity.CENTER);pad(month,8,0,8,0);ch.addView(month,new LinearLayout.LayoutParams(-2,dp(42)));
         TextView next=text("›",26,WHITE,true);next.setGravity(Gravity.CENTER);next.setIncludeFontPadding(false);next.setBackground(shape(PANEL2,10,CARD_STROKE));next.setClickable(true);next.setFocusable(true);ch.addView(next,new LinearLayout.LayoutParams(dp(42),dp(42)));calendar.addView(ch);
