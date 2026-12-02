@@ -16,21 +16,30 @@ import java.text.SimpleDateFormat;
 import java.util.*;
 
 public class MainActivity extends Activity {
-    private static final int BG=0xFF0A1116, PANEL=0xFF121E26, PANEL2=0xFF182630, WHITE=0xFFEAF0F4, MUTED=0xFF8FA1AD, BLUE=0xFF5C9CCB, GREEN=0xFF20D6A0, RED=0xFFFF626A;
+    private static int BG=0xFF0A1116, PANEL=0xFF121E26, PANEL2=0xFF182630, WHITE=0xFFEAF0F4, MUTED=0xFF8FA1AD, BLUE=0xFF5C9CCB, GREEN=0xFF20D6A0, RED=0xFFFF626A;
     private SplashView splash;
     private LinearLayout root, content, nav;
     private SharedPreferences prefs;
     private String page="Accueil";
     private final ArrayList<JSONObject> trades=new ArrayList<>();
+    private final ArrayList<JSONObject> accounts=new ArrayList<>();
+    private String selectedAccount="";
 
     @Override public void onCreate(Bundle state){
         super.onCreate(state);
         getWindow().setStatusBarColor(BG); getWindow().setNavigationBarColor(BG);
-        prefs=getSharedPreferences("traders_diary",MODE_PRIVATE); loadTrades();
+        prefs=getSharedPreferences("traders_diary",MODE_PRIVATE); applyTheme(); loadTrades(); loadAccounts();
         splash=new SplashView(); setContentView(splash);
         splash.postDelayed(()->{splash.stopAnimation(); showApp();},4000);
     }
     @Override protected void onDestroy(){if(splash!=null)splash.stopAnimation();super.onDestroy();}
+    private void applyTheme(){
+        boolean light=prefs!=null && prefs.getString("theme","Dark").equals("Light");
+        if(light){BG=0xFFF1F4F6;PANEL=0xFFFFFFFF;PANEL2=0xFFE8EEF2;WHITE=0xFF17232B;MUTED=0xFF60717C;BLUE=0xFF286B9A;GREEN=0xFF087F62;RED=0xFFD64B55;}
+        else{BG=0xFF0A1116;PANEL=0xFF121E26;PANEL2=0xFF182630;WHITE=0xFFEAF0F4;MUTED=0xFF8FA1AD;BLUE=0xFF5C9CCB;GREEN=0xFF20D6A0;RED=0xFFFF626A;}
+    }
+    private String lang(){return prefs==null?"Français":prefs.getString("language","Français");}
+    private String tr(String fr,String en,String mg){if(lang().equals("English"))return en;if(lang().equals("Malagasy"))return mg;return fr;}
     private int dp(float v){return (int)(v*getResources().getDisplayMetrics().density);}
     private void showApp(){
         root=new LinearLayout(this);root.setOrientation(LinearLayout.VERTICAL);root.setBackgroundColor(BG);
@@ -66,20 +75,21 @@ public class MainActivity extends Activity {
     }
     private void render(){
         content.removeAllViews();content.setPadding(dp(18),dp(8),dp(18),dp(20));
-        if(page.equals("Accueil"))home();else if(page.equals("Journal"))journal();else if(page.equals("Ajouter"))addTrade();else analytics();
+        if(page.equals("Accueil"))home();else if(page.equals("Journal"))journal();else if(page.equals("Ajouter"))addTrade();else if(page.equals("Portefeuille"))portfolio();else if(page.equals("Paramètres"))settings();else if(page.equals("Analyses"))analytics();else more();
         nav.removeAllViews();
-        String[] labels={"Accueil","Journal","Ajouter","Analyses"};
-        String[] icons={"⌂","▤","+","◫"};
+        String[] labels={"Accueil","Journal","Ajouter","Portefeuille","Plus"};
+        String[] icons={"⌂","▤","+","◈","•••"};
         for(int i=0;i<labels.length;i++){
             final String target=labels[i];LinearLayout item=column();item.setGravity(Gravity.CENTER);
             TextView icon=text(icons[i],21,page.equals(target)?GREEN:MUTED,true);icon.setGravity(Gravity.CENTER);
-            TextView label=text(target,10,page.equals(target)?GREEN:MUTED,true);label.setGravity(Gravity.CENTER);
+            TextView label=text(target.equals("Accueil")?tr("Accueil","Home","Fandraisana"):target.equals("Journal")?tr("Journal","Journal","Diary"):target.equals("Ajouter")?tr("Ajouter","Add","Hampiditra"):target.equals("Portefeuille")?tr("Portefeuille","Wallet","Kaonty"):tr("Plus","More","Bebe kokoa"),9,page.equals(target)?GREEN:MUTED,true);label.setGravity(Gravity.CENTER);
             item.addView(icon);item.addView(label);item.setOnClickListener(v->{page=target;render();});
             nav.addView(item,new LinearLayout.LayoutParams(0,-1,1));
         }
     }
     private void header(String eyebrow,String title,String subtitle){
-        TextView e=text(eyebrow.toUpperCase(Locale.ROOT),10,GREEN,true);e.setLetterSpacing(.15f);content.addView(e);
+        LinearLayout top=row();TextView e=text(eyebrow.toUpperCase(Locale.ROOT),10,GREEN,true);e.setLetterSpacing(.15f);top.addView(e,new LinearLayout.LayoutParams(0,-2,1));
+        TextView gear=text("⚙",23,WHITE,true);gear.setGravity(Gravity.CENTER);gear.setOnClickListener(v->{page="Paramètres";render();});top.addView(gear);content.addView(top);
         section(content,title,subtitle);
     }
     private void home(){
@@ -156,6 +166,39 @@ public class MainActivity extends Activity {
         LinearLayout rules=card(content);rules.addView(text("DISCIPLINE",14,WHITE,true));rules.addView(text(ruleCount()+" trades avec règle respectée renseignée sur "+trades.size()+".",13,MUTED,false));
         LinearLayout psych=card(content);psych.addView(text("PSYCHOLOGIE",14,WHITE,true));psych.addView(text("Renseigne ton état d'esprit avant et après chaque trade pour repérer les habitudes qui influencent tes décisions.",12,MUTED,false));
         LinearLayout cal=card(content);cal.addView(text("CALENDRIER",14,WHITE,true));cal.addView(text("Les dates de tes trades sont conservées dans le journal. Une vue calendrier détaillée sera ajoutée dans une prochaine étape.",12,MUTED,false));
+    }
+    private void loadAccounts(){try{JSONArray a=new JSONArray(prefs.getString("accounts","[]"));for(int i=0;i<a.length();i++)accounts.add(a.getJSONObject(i));selectedAccount=prefs.getString("selected_account","");}catch(Exception ignored){}if(accounts.isEmpty()){try{JSONObject a=new JSONObject();a.put("id","main");a.put("name","Compte principal");a.put("currency","USD");a.put("balance",0.0);a.put("transactions",new JSONArray());accounts.add(a);selectedAccount="main";saveAccounts();}catch(Exception ignored){}}if(selectedAccount.isEmpty())selectedAccount=accounts.get(0).optString("id");}
+    private void saveAccounts(){JSONArray a=new JSONArray();for(JSONObject o:accounts)a.put(o);prefs.edit().putString("accounts",a.toString()).putString("selected_account",selectedAccount).apply();}
+    private JSONObject activeAccount(){for(JSONObject a:accounts)if(a.optString("id").equals(selectedAccount))return a;return accounts.isEmpty()?null:accounts.get(0);}
+    private void portfolio(){
+        header("GESTION DES COMPTES","Portefeuille","Soldes, dépôts et retraits de tes comptes.");
+        JSONObject active=activeAccount();
+        if(active!=null){LinearLayout c=card(content);c.setBackground(shape(0xFF172B38,16,0xFF29485B));c.addView(text("COMPTE ACTIF · "+active.optString("name"),11,0xFFA9C2D2,true));TextView bal=text(String.format(Locale.US,"%,.2f %s",active.optDouble("balance"),active.optString("currency","USD")),28,WHITE,true);pad(bal,0,9,0,4);c.addView(bal);c.addView(text("Solde actuel",12,MUTED,false));
+            LinearLayout actions=row();TextView dep=button("+ Dépôt",0xFF176B62),wit=button("− Retrait",0xFF713C45);LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(0,-2,1);p.rightMargin=dp(6);actions.addView(dep,p);LinearLayout.LayoutParams p2=new LinearLayout.LayoutParams(0,-2,1);p2.leftMargin=dp(6);actions.addView(wit,p2);c.addView(actions);dep.setOnClickListener(v->transactionDialog(true));wit.setOnClickListener(v->transactionDialog(false));}
+        section(content,"Mes comptes","Sélectionne un compte ou ajoute-en un autre.");
+        for(JSONObject a:accounts){LinearLayout c=card(content);LinearLayout r=row();TextView name=text(a.optString("name"),15,WHITE,true);r.addView(name,new LinearLayout.LayoutParams(0,-2,1));TextView amount=text(String.format(Locale.US,"%.2f %s",a.optDouble("balance"),a.optString("currency")),13,a.optString("id").equals(selectedAccount)?GREEN:MUTED,true);r.addView(amount);c.addView(r);TextView choose=button(a.optString("id").equals(selectedAccount)?"COMPTE SÉLECTIONNÉ":"UTILISER CE COMPTE",a.optString("id").equals(selectedAccount)?0xFF176B62:0xFF263946);LinearLayout.LayoutParams q=new LinearLayout.LayoutParams(-1,-2);q.topMargin=dp(10);c.addView(choose,q);choose.setOnClickListener(v->{selectedAccount=a.optString("id");saveAccounts();render();});}
+        TextView add=button("+ AJOUTER UN COMPTE",0xFF263F50);LinearLayout.LayoutParams ap=new LinearLayout.LayoutParams(-1,-2);ap.topMargin=dp(14);content.addView(add,ap);add.setOnClickListener(v->addAccountDialog());
+        if(active!=null){LinearLayout history=card(content);history.addView(text("DERNIÈRES OPÉRATIONS",12,BLUE,true));JSONArray arr=active.optJSONArray("transactions");if(arr==null||arr.length()==0)history.addView(text("Aucune opération enregistrée.",12,MUTED,false));else for(int i=arr.length()-1;i>=Math.max(0,arr.length()-8);i--){JSONObject t=arr.optJSONObject(i);history.addView(text(t.optString("type")+" · "+t.optString("date")+" · "+String.format(Locale.US,"%.2f %s",t.optDouble("amount"),active.optString("currency")),12,t.optString("type").equals("Dépôt")?GREEN:RED,false));}}
+    }
+    private void addAccountDialog(){
+        LinearLayout box=column();EditText name=field("Nom du compte (ex. FTMO, réel, démo)",InputType.TYPE_CLASS_TEXT);EditText currency=field("Devise (USD, EUR, MGA…)",InputType.TYPE_CLASS_TEXT);EditText balance=field("Solde initial",InputType.TYPE_CLASS_NUMBER|InputType.TYPE_NUMBER_FLAG_DECIMAL);box.addView(name);box.addView(currency);box.addView(balance);
+        new android.app.AlertDialog.Builder(this).setTitle("Nouveau compte").setView(box).setNegativeButton("Annuler",null).setPositiveButton("Créer",(d,w)->{try{if(name.getText().toString().trim().isEmpty())return;JSONObject a=new JSONObject();a.put("id",UUID.randomUUID().toString());a.put("name",name.getText().toString().trim());a.put("currency",currency.getText().toString().trim().isEmpty()?"USD":currency.getText().toString().trim().toUpperCase(Locale.ROOT));a.put("balance",Double.parseDouble(balance.getText().toString().isEmpty()?"0":balance.getText().toString()));a.put("transactions",new JSONArray());accounts.add(a);selectedAccount=a.optString("id");saveAccounts();render();}catch(Exception ex){Toast.makeText(this,"Solde invalide",Toast.LENGTH_SHORT).show();}}).show();
+    }
+    private void transactionDialog(boolean deposit){
+        JSONObject a=activeAccount();if(a==null)return;EditText amount=field("Montant",InputType.TYPE_CLASS_NUMBER|InputType.TYPE_NUMBER_FLAG_DECIMAL);EditText note=field("Note (facultatif)",InputType.TYPE_CLASS_TEXT);LinearLayout box=column();box.addView(amount);box.addView(note);
+        new android.app.AlertDialog.Builder(this).setTitle(deposit?"Ajouter un dépôt":"Effectuer un retrait").setView(box).setNegativeButton("Annuler",null).setPositiveButton("Valider",(d,w)->{try{double value=Double.parseDouble(amount.getText().toString());if(value<=0)throw new Exception();double old=a.optDouble("balance");if(!deposit&&value>old){Toast.makeText(this,"Solde insuffisant",Toast.LENGTH_LONG).show();return;}a.put("balance",old+(deposit?value:-value));JSONArray arr=a.optJSONArray("transactions");if(arr==null)arr=new JSONArray();JSONObject t=new JSONObject();t.put("type",deposit?"Dépôt":"Retrait");t.put("amount",value);t.put("date",new SimpleDateFormat("yyyy-MM-dd HH:mm",Locale.getDefault()).format(new Date()));t.put("note",note.getText().toString());arr.put(t);a.put("transactions",arr);saveAccounts();render();}catch(Exception ex){Toast.makeText(this,"Montant invalide",Toast.LENGTH_SHORT).show();}}).show();
+    }
+    private void settings(){
+        header("PERSONNALISATION","Paramètres","Adapte l'application à tes préférences.");
+        LinearLayout theme=card(content);theme.addView(text("THÈME DE L'APPLICATION",13,WHITE,true));Spinner themes=spinner(new String[]{"Dark","Light"});themes.setSelection(prefs.getString("theme","Dark").equals("Light")?1:0);theme.addView(themes);themes.setOnItemSelectedListener(new android.widget.AdapterView.OnItemSelectedListener(){public void onNothingSelected(android.widget.AdapterView<?> p){}public void onItemSelected(android.widget.AdapterView<?> p,View v,int pos,long id){String value=pos==1?"Light":"Dark";if(!prefs.getString("theme","Dark").equals(value)){prefs.edit().putString("theme",value).apply();applyTheme();getWindow().setStatusBarColor(BG);getWindow().setNavigationBarColor(BG);render();}}});
+        LinearLayout language=card(content);language.addView(text("LANGUE / LANGUAGE",13,WHITE,true));Spinner langs=spinner(new String[]{"Français","English","Malagasy"});String current=lang();langs.setSelection(current.equals("English")?1:current.equals("Malagasy")?2:0);langs.setOnItemSelectedListener(new android.widget.AdapterView.OnItemSelectedListener(){public void onNothingSelected(android.widget.AdapterView<?> p){}public void onItemSelected(android.widget.AdapterView<?> p,View v,int pos,long id){String value=pos==1?"English":pos==2?"Malagasy":"Français";if(!lang().equals(value)){prefs.edit().putString("language",value).apply();render();}}});
+        LinearLayout info=card(content);info.addView(text("STOCKAGE",13,WHITE,true));info.addView(text("Trades et portefeuilles sont sauvegardés localement sur cet appareil.",12,MUTED,false));
+    }
+    private void more(){
+        header("ESPACE PERSONNEL","Plus","Outils et préférences.");
+        TextView analyticsButton=button("◫  ANALYSES & PERFORMANCE",0xFF263F50);content.addView(analyticsButton);analyticsButton.setOnClickListener(v->{page="Analyses";render();});
+        TextView settingsButton=button("⚙  PARAMÈTRES",0xFF263F50);LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2);p.topMargin=dp(12);content.addView(settingsButton,p);settingsButton.setOnClickListener(v->{page="Paramètres";render();});
+        TextView walletButton=button("◈  MON PORTEFEUILLE",0xFF263F50);LinearLayout.LayoutParams q=new LinearLayout.LayoutParams(-1,-2);q.topMargin=dp(12);content.addView(walletButton,q);walletButton.setOnClickListener(v->{page="Portefeuille";render();});
     }
     private int countWins(){int n=0;for(JSONObject o:trades)if(o.optString("result").equals("Gagnant"))n++;return n;}
     private int countLosses(){int n=0;for(JSONObject o:trades)if(o.optString("result").equals("Perdant"))n++;return n;}
