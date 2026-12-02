@@ -208,7 +208,7 @@ public class MainActivity extends Activity {
         if(active!=null){
             String currency=active.optString("currency","USD");
             TextView balTitle=text(tr("SOLDE DU COMPTE","ACCOUNT BALANCE","SISA KAONTY"),11,MUTED,true);pad(balTitle,0,dp(24),0,dp(4));content.addView(balTitle);
-            LinearLayout main=premiumBalanceCard(active,currency);
+            FrameLayout main=premiumBalanceCard(active,currency);
             LinearLayout.LayoutParams premiumLp=new LinearLayout.LayoutParams(-1,dp(226));premiumLp.topMargin=dp(12);content.addView(main,premiumLp);
             LinearLayout grid1=row();LinearLayout grid2=row();
             walletMetric(grid1,tr("DÉPÔTS","DEPOSITS","PETRA-BOLA"),money(deposits(active),currency),GREEN);
@@ -237,7 +237,7 @@ public class MainActivity extends Activity {
         LinearLayout.LayoutParams cb=new LinearLayout.LayoutParams(-1,dp(56));cb.topMargin=dp(16);content.addView(createBtn,cb);
         createBtn.setOnClickListener(v->{try{String n=newName.getText().toString().trim(),cur=newCurrency.getText().toString().trim().toUpperCase(Locale.ROOT);double initial=Double.parseDouble(newInitial.getText().toString().trim());if(n.isEmpty()||cur.isEmpty()||initial<0)throw new Exception();JSONObject a=new JSONObject();a.put("id",UUID.randomUUID().toString());a.put("name",n);a.put("currency",cur);a.put("initialBalance",initial);a.put("balance",initial);a.put("tradingPL",0);a.put("transactions",new JSONArray());accounts.add(a);selectedAccount=a.optString("id");saveAccounts();render();Toast.makeText(this,tr("Nouveau compte créé","New account created","Kaonty vaovao noforonina"),Toast.LENGTH_SHORT).show();}catch(Exception ex){Toast.makeText(this,tr("Remplis correctement les champs","Please complete all fields correctly","Fenoy tsara ny saha"),Toast.LENGTH_SHORT).show();}});
     }
-    private LinearLayout premiumBalanceCard(JSONObject account,String currency){
+    private FrameLayout premiumBalanceCard(JSONObject account,String currency){
         FrameLayout frame=new FrameLayout(this);
         GradientDrawable premium=new GradientDrawable(GradientDrawable.Orientation.TL_BR,new int[]{0xFF243B52,0xFF111E31,0xFF080F1B});
         premium.setCornerRadius(dp(24));premium.setStroke(dp(1),0xFF52677A);frame.setBackground(premium);
