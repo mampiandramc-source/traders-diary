@@ -3,6 +3,7 @@ package com.miandra.tradersdiary;
 import android.app.Activity;
 import android.animation.ValueAnimator;
 import android.graphics.*;
+import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.content.SharedPreferences;
 import android.view.*;
