@@ -265,13 +265,13 @@ public class MainActivity extends Activity {
         content.addView(top);
         TextView subtitle=text(tr("Performance réelle de ton journal","Real performance from your journal","Ny vokatra tena izy ao amin'ny diary"),11,MUTED,false);pad(subtitle,0,dp(4),0,dp(10));content.addView(subtitle);
 
-        int closed=0,wins=0,losses=0,opens=0;double total=0,grossWin=0,grossLoss=0,avgWin=0,avgLoss=0;
+        int closed=0,wins=0,losses=0,breakEvens=0,opens=0;double total=0,grossWin=0,grossLoss=0,avgWin=0,avgLoss=0;
         double maxEquity=0,drawdown=0,equity=0;ArrayList<JSONObject> sorted=new ArrayList<>(trades);
         Collections.sort(sorted,(x,y)->x.optString("date","").compareTo(y.optString("date","")));
         for(JSONObject o:sorted){
             if(isWin(o)){wins++;closed++;double p=tradePnl(o);total+=p;grossWin+=Math.max(0,p);avgWin+=p;}
             else if(isLoss(o)){losses++;closed++;double p=tradePnl(o);total+=p;grossLoss+=Math.abs(Math.min(0,p));avgLoss+=Math.abs(p);}
-            else if(isOpen(o))opens++;
+            else if(isBE(o)){breakEvens++;closed++;}\n            else if(isOpen(o))opens++;
         }
         if(wins>0)avgWin/=wins;if(losses>0)avgLoss/=losses;
         for(JSONObject o:sorted)if(isWin(o)||isLoss(o)){equity+=tradePnl(o);maxEquity=Math.max(maxEquity,equity);drawdown=Math.max(drawdown,maxEquity-equity);}
@@ -298,18 +298,40 @@ public class MainActivity extends Activity {
         overview.setOnClickListener(v->{overview.setBackground(shape(GREEN,10,0));overview.setTextColor(0xFF071A19);breakdown.setBackground(shape(PANEL2,10,0));breakdown.setTextColor(MUTED);});
         breakdown.setOnClickListener(v->{overview.setBackground(shape(PANEL2,10,0));overview.setTextColor(MUTED);breakdown.setBackground(shape(GREEN,10,0));breakdown.setTextColor(0xFF071A19);});
 
-        LinearLayout analysis=card(content);
-        analysis.addView(text("TRADE BREAKDOWN & R:R ANALYSIS",11,MUTED,true));
-        LinearLayout stats=row();stat(stats,"WON",String.valueOf(wins),GREEN);stat(stats,"LOST",String.valueOf(losses),RED);stat(stats,"OPEN",String.valueOf(opens),MUTED);analysis.addView(stats);
+        LinearLayout overviewPanel=column();
+        LinearLayout overviewCard=card(overviewPanel);
+        overviewCard.addView(text("TRADE OUTCOME OVERVIEW",11,MUTED,true));
+        LinearLayout circles=row();circles.setGravity(Gravity.CENTER);circles.setPadding(0,dp(18),0,dp(8));
+        circles.addView(new OutcomeCircleView("WIN",wins,closed,0xFF20D6A0),new LinearLayout.LayoutParams(0,dp(112),1));
+        circles.addView(new OutcomeCircleView("LOSS",losses,closed,0xFFFF626A),new LinearLayout.LayoutParams(0,dp(112),1));
+        circles.addView(new OutcomeCircleView("BREAK EVEN",breakEvens,closed,0xFF5C9CCB),new LinearLayout.LayoutParams(0,dp(112),1));
+        overviewCard.addView(circles);
+        TextView totalResolved=text(closed+" "+tr("trades clôturés","closed trades","trade vita")+"  ·  "+opens+" "+tr("en cours","open","mbola misokatra"),10,MUTED,false);
+        totalResolved.setGravity(Gravity.CENTER);pad(totalResolved,0,dp(5),0,dp(2));overviewCard.addView(totalResolved);
+        LinearLayout overviewStats=row();overviewStats.setPadding(0,dp(14),0,0);
+        stat(overviewStats,"WIN RATE",String.format(Locale.US,"%.1f%%",winRate),GREEN);
+        stat(overviewStats,"TOTAL P&L",moneySigned(total),total>=0?GREEN:RED);
+        stat(overviewStats,"EXPECTANCY",moneySigned(expectancy),expectancy>=0?GREEN:RED);
+        overviewCard.addView(overviewStats);
+
+        LinearLayout breakdownPanel=column();
+        LinearLayout analysis=card(breakdownPanel);
+        analysis.addView(text("PERFORMANCE BREAKDOWN",11,MUTED,true));
+        LinearLayout stats=row();stat(stats,"WINS",String.valueOf(wins),GREEN);stat(stats,"LOSSES",String.valueOf(losses),RED);stat(stats,"BE",String.valueOf(breakEvens),BLUE);stat(stats,"OPEN",String.valueOf(opens),MUTED);analysis.addView(stats);
         TextView rate=text(String.format(Locale.US,"WIN RATE  %.1f%%",winRate),11,WHITE,true);pad(rate,0,dp(12),0,dp(6));analysis.addView(rate);
-        View bar=new View(this);GradientDrawable progress=new GradientDrawable();progress.setColor(PANEL2);progress.setCornerRadius(dp(5));bar.setBackground(progress);
+        View bar=new View(this);bar.setBackground(shape(PANEL2,5,0));
         FrameLayout barWrap=new FrameLayout(this);barWrap.addView(bar,new FrameLayout.LayoutParams(-1,dp(7)));
         View fill=new View(this);fill.setBackground(shape(GREEN,5,0));FrameLayout.LayoutParams fp=new FrameLayout.LayoutParams((int)(getResources().getDisplayMetrics().widthPixels*.82f*winRate/100.0),dp(7),Gravity.LEFT);barWrap.addView(fill,fp);analysis.addView(barWrap);
         LinearLayout rr=row();rr.setPadding(0,dp(16),0,0);rr.addView(rrMetric("ALL TRADES",ratio(avgRR),WHITE),new LinearLayout.LayoutParams(0,-2,1));rr.addView(rrMetric("ON WINS",ratio(winRR),GREEN),new LinearLayout.LayoutParams(0,-2,1));rr.addView(rrMetric("ON LOSSES",ratio(lossRR),RED),new LinearLayout.LayoutParams(0,-2,1));analysis.addView(rr);
 
-        LinearLayout direction=card(content);direction.addView(text("LONG VS SHORT",11,MUTED,true));
+        LinearLayout direction=card(breakdownPanel);direction.addView(text("LONG VS SHORT",11,MUTED,true));
         LinearLayout tableHead=row();tableHead.addView(tableCell("DIRECTION",1));tableHead.addView(tableCell("TRADES",1));tableHead.addView(tableCell("WIN %",1));tableHead.addView(tableCell("AVG R:R",1));tableHead.addView(tableCell("P&L",1));direction.addView(tableHead);
         addDirectionRow(direction,true);addDirectionRow(direction,false);
+
+        overviewPanel.setVisibility(View.VISIBLE);breakdownPanel.setVisibility(View.GONE);
+        content.addView(overviewPanel);content.addView(breakdownPanel);
+        overview.setOnClickListener(v->{overview.setBackground(shape(GREEN,10,0));overview.setTextColor(0xFF071A19);breakdown.setBackground(shape(PANEL2,10,0));breakdown.setTextColor(MUTED);overviewPanel.setVisibility(View.VISIBLE);breakdownPanel.setVisibility(View.GONE);});
+        breakdown.setOnClickListener(v->{overview.setBackground(shape(PANEL2,10,0));overview.setTextColor(MUTED);breakdown.setBackground(shape(GREEN,10,0));breakdown.setTextColor(0xFF071A19);overviewPanel.setVisibility(View.GONE);breakdownPanel.setVisibility(View.VISIBLE);});
 
         LinearLayout calendar=card(content);
         LinearLayout ch=row();ch.addView(text("P&L CALENDAR",11,MUTED,true),new LinearLayout.LayoutParams(0,-2,1));
@@ -329,6 +351,12 @@ public class MainActivity extends Activity {
             calendar.addView(week);
         }
         TextView note=text(tr("Les montants P&L sont saisis dans chaque trade. Les trades existants sans P&L restent à 0.","P&L amounts are entered on each trade. Existing trades without P&L remain at 0.","Ampidirina isaky ny trade ny P&L. 0 ny trade taloha tsy misy P&L."),10,MUTED,false);pad(note,0,dp(10),0,0);calendar.addView(note);
+    }
+    private boolean isBE(JSONObject o){String r=o.optString("result","");return r.equalsIgnoreCase("Break-even")||r.equalsIgnoreCase("Break even")||r.equalsIgnoreCase("BE")||r.equalsIgnoreCase("Équilibre")||r.equalsIgnoreCase("Breakeven");}
+    private class OutcomeCircleView extends View{
+        private final String label;private final int count,total,color;private final Paint p=new Paint(Paint.ANTI_ALIAS_FLAG);
+        OutcomeCircleView(String label,int count,int total,int color){super(MainActivity.this);this.label=label;this.count=count;this.total=total;this.color=color;}
+        @Override protected void onDraw(Canvas canvas){super.onDraw(canvas);float w=getWidth(),h=getHeight();float cx=w/2f,cy=dp(43),radius=dp(31);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(dp(6));p.setStrokeCap(Paint.Cap.ROUND);p.setColor(PANEL2);canvas.drawCircle(cx,cy,radius,p);float pct=total==0?0:count*100f/total;p.setColor(color);canvas.drawArc(cx-radius,cy-radius,cx+radius,cy+radius,-90,pct*3.6f,false,p);p.setStyle(Paint.Style.FILL);p.setColor(WHITE);p.setTextAlign(Paint.Align.CENTER);p.setTypeface(Typeface.create(Typeface.DEFAULT,Typeface.BOLD));p.setTextSize(dp(15));canvas.drawText(String.format(Locale.US,"%.0f%%",pct),cx,cy+dp(5),p);p.setColor(MUTED);p.setTextSize(dp(9));canvas.drawText(label,cx,dp(91),p);p.setColor(color);p.setTextSize(dp(10));canvas.drawText(String.valueOf(count),cx,dp(106),p);}
     }
     private boolean isWin(JSONObject o){String r=o.optString("result","");return r.equalsIgnoreCase("Gagnant")||r.equalsIgnoreCase("Win")||r.equalsIgnoreCase("Fandresena");}
     private boolean isLoss(JSONObject o){String r=o.optString("result","");return r.equalsIgnoreCase("Perdant")||r.equalsIgnoreCase("Loss")||r.equalsIgnoreCase("Faharesena");}
