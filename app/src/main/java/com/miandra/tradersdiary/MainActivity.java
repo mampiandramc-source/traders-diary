@@ -119,7 +119,8 @@ public class MainActivity extends Activity {
         addSessionTicker();
         LinearLayout balance=card(content);balance.setBackground(shape(HERO,16,CARD_STROKE));
         balance.addView(text(tr("RÉSUMÉ DE TON JOURNAL","JOURNAL SUMMARY","FAMINTINANA NY DIARY"),10,HERO_TEXT,true));
-        ArrayList<JSONObject> visible=currentTrades();\n        TextView total=text(String.valueOf(visible.size()),32,WHITE,true);pad(total,0,8,0,0);balance.addView(total);
+        ArrayList<JSONObject> visible=currentTrades();
+        TextView total=text(String.valueOf(visible.size()),32,WHITE,true);pad(total,0,8,0,0);balance.addView(total);
         balance.addView(text(tr("Trades enregistrés","Trades recorded","Trades voatahiry"),12,MUTED,false));
         LinearLayout stats=row();stats.setPadding(0,dp(15),0,0);
         stat(stats,tr("GAGNANTS","WINS","FANDRESENA"),String.valueOf(countWins()),GREEN);stat(stats,tr("PERDANTS","LOSSES","FAHAresena"),String.valueOf(countLosses()),RED);stat(stats,tr("RÈGLES","RULES","FITSIPIKA"),String.valueOf(ruleCount()),BLUE);balance.addView(stats);
