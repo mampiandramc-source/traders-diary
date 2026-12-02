@@ -322,16 +322,14 @@ public class MainActivity extends Activity {
         int decisive=wins+losses;
         double decisiveWinRate=decisive==0?0:wins*100.0/decisive;
         double decisiveLossRate=decisive==0?0:losses*100.0/decisive;
-        LinearLayout rates=row();rates.setPadding(0,dp(16),0,dp(8));
-        rates.addView(rrMetric("WIN RATE",String.format(Locale.US,"%.1f%%",decisiveWinRate),GREEN),new LinearLayout.LayoutParams(0,-2,1));
-        rates.addView(rrMetric("LOSS RATE",String.format(Locale.US,"%.1f%%",decisiveLossRate),RED),new LinearLayout.LayoutParams(0,-2,1));
-        rates.addView(rrMetric("BREAK EVEN",String.format(Locale.US,"%.1f%%",closed==0?0:breakEvens*100.0/closed),BLUE),new LinearLayout.LayoutParams(0,-2,1));
-        analysis.addView(rates);
-        LinearLayout rr=row();rr.setPadding(0,dp(12),0,dp(8));
+        LinearLayout rr=row();rr.setPadding(0,dp(16),0,dp(8));
         rr.addView(rrMetric("AVG R:R",ratio(avgRR),WHITE),new LinearLayout.LayoutParams(0,-2,1));
-        rr.addView(rrMetric("WIN R:R",ratio(winRR),GREEN),new LinearLayout.LayoutParams(0,-2,1));
-        rr.addView(rrMetric("LOSS R:R",ratio(lossRR),RED),new LinearLayout.LayoutParams(0,-2,1));
+        rr.addView(rrMetric("WIN RATE",String.format(Locale.US,"%.1f%%",decisiveWinRate),GREEN),new LinearLayout.LayoutParams(0,-2,1));
+        rr.addView(rrMetric("LOSS RATE",String.format(Locale.US,"%.1f%%",decisiveLossRate),RED),new LinearLayout.LayoutParams(0,-2,1));
         analysis.addView(rr);
+        LinearLayout beRow=row();beRow.setPadding(0,dp(8),0,dp(4));
+        beRow.addView(rrMetric("BREAK EVEN RATE",String.format(Locale.US,"%.1f%%",closed==0?0:breakEvens*100.0/closed),BLUE),new LinearLayout.LayoutParams(0,-2,1));
+        analysis.addView(beRow);
         LinearLayout extra1=row();extra1.setPadding(0,dp(12),0,dp(4));
         extra1.addView(rrMetric("AVG WIN",moneySigned(avgWin),GREEN),new LinearLayout.LayoutParams(0,-2,1));
         extra1.addView(rrMetric("AVG LOSS",moneySigned(avgLoss),RED),new LinearLayout.LayoutParams(0,-2,1));
@@ -341,6 +339,19 @@ public class MainActivity extends Activity {
         extra2.addView(rrMetric("PROFIT FACTOR",String.format(Locale.US,"%.2f",factor),factor>=1?GREEN:RED),new LinearLayout.LayoutParams(0,-2,1));
         extra2.addView(rrMetric("TOTAL P&L",moneySigned(total),total>=0?GREEN:RED),new LinearLayout.LayoutParams(0,-2,1));
         analysis.addView(extra2);
+        double bestTrade=Double.NEGATIVE_INFINITY,worstTrade=Double.POSITIVE_INFINITY;
+        boolean hasBest=false,hasWorst=false;
+        for(JSONObject o:trades){
+            if(isWin(o)||isLoss(o)){
+                double value=tradePnl(o);
+                if(!hasBest||value>bestTrade){bestTrade=value;hasBest=true;}
+                if(!hasWorst||value<worstTrade){worstTrade=value;hasWorst=true;}
+            }
+        }
+        LinearLayout extremes=row();extremes.setPadding(0,dp(12),0,dp(2));
+        extremes.addView(rrMetric("BEST TRADE",hasBest?moneySigned(bestTrade):"—",GREEN),new LinearLayout.LayoutParams(0,-2,1));
+        extremes.addView(rrMetric("WORST TRADE",hasWorst?moneySigned(worstTrade):"—",RED),new LinearLayout.LayoutParams(0,-2,1));
+        analysis.addView(extremes);
 
         LinearLayout direction=card(breakdownPanel);direction.addView(text("LONG VS SHORT",11,MUTED,true));
         LinearLayout tableHead=row();tableHead.addView(tableCell("DIRECTION",1));tableHead.addView(tableCell("TRADES",1));tableHead.addView(tableCell("WIN %",1));tableHead.addView(tableCell("AVG R:R",1));tableHead.addView(tableCell("P&L",1));direction.addView(tableHead);
