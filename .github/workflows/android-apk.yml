@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - '**.kt'
+      - '**.java'
       - '**.kts'
       - '**.xml'
       - 'app/src/main/res/**'
